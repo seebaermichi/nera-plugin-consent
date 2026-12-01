@@ -1,4 +1,4 @@
-import { warn } from './warn.js'
+import { log } from './log.js'
 
 // Built-in texts (ROADMAP "Texts"). They are defaults, not legal advice: a
 // site owner reviews them like any other text on the site. `{service}` and
@@ -178,7 +178,7 @@ export function resolveTexts(lang, { texts = {}, translations } = {}) {
             if (isText(value)) {
                 translated = value
             } else {
-                warn(`ignoring empty translations.${lang}["${translationKey}"]`)
+                log.warn(`ignoring empty translations.${lang}["${translationKey}"]`)
             }
         }
         resolved[key] =

@@ -1,6 +1,6 @@
 import { FALLBACK_LANG, builtinCategory, localize, resolveTexts } from './texts.js'
-import { GOOGLE_REQUIRED_SIGNALS, GOOGLE_SIGNALS } from './config.js'
-import { warn } from './warn.js'
+import { CONFIG_FILE, GOOGLE_REQUIRED_SIGNALS, GOOGLE_SIGNALS } from './config.js'
+import { log } from './log.js'
 
 // Builds `app.consent` from a normalized config (ROADMAP "`app.consent`").
 // Everything a view or the runtime needs is resolved here, at build time, per
@@ -99,7 +99,7 @@ export function buildAppConsent(config, { app, pagesData }) {
     const consentMode = mode(config)
 
     if (consentMode !== 'none' && config.privacy_url === null) {
-        warn('config/consent.yaml: privacy_url is not set, the banner will not link a privacy policy')
+        log.warn(`${CONFIG_FILE}: privacy_url is not set, the banner will not link a privacy policy`)
     }
 
     const languages = collectLanguages(config, app, pagesData)

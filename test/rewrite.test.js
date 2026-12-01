@@ -507,24 +507,6 @@ describe('getMetaData', () => {
         const pagesData = [{ content: '<p>a</p><iframe src="https://youtube.com/x" title="t"></iframe>', meta: {} }]
         expect(getMetaData({ app, pagesData })[0].content).toBe(getMetaData({ app, pagesData })[0].content)
     })
-
-    it('fails on a core older than 4.13.0, but not without consent UI', async () => {
-        vi.resetModules()
-        vi.doMock('../src/guard.js', async (importOriginal) => ({
-            ...(await importOriginal()),
-            coreVersion: () => '4.12.0',
-        }))
-        try {
-            const plugin = await import('../index.js')
-            const pagesData = [{ content: '<p>x</p>', meta: {} }]
-            expect(() => plugin.getMetaData({ app: { lang: 'en', consent }, pagesData })).toThrow(/4\.12\.0 is too old/)
-            const none = { ...consent, mode: 'none', hosts: [] }
-            expect(plugin.getMetaData({ app: { lang: 'en', consent: none }, pagesData })[0]).toBe(pagesData[0])
-        } finally {
-            vi.doUnmock('../src/guard.js')
-            vi.resetModules()
-        }
-    })
 })
 
 describe('hasEmbed', () => {

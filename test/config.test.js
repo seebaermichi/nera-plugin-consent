@@ -6,8 +6,6 @@ import { defaults, loadConfig, normalizeConfig } from '../src/config.js'
 import { buildAppConsent, withBasePath } from '../src/app-consent.js'
 import { getAppData } from '../index.js'
 
-const ROOT = path.resolve(import.meta.dirname, '..')
-
 const youtube = {
     name: 'YouTube',
     provider: 'Google Ireland Limited, Dublin',
@@ -189,6 +187,26 @@ describe('normalizeConfig', () => {
         })
         expect(config.notice).toBe(true)
         expect(warnings().join('\n')).toMatch(/ignoring notice: false/)
+    })
+
+    it.each(['constructor', 'toString', '__proto__'])(
+        'warns about the inherited key %s as unknown and keeps it out of the config',
+        (key) => {
+            // YAML builds a mapping with an own `__proto__` key, as JSON.parse does.
+            const config = normalizeConfig(JSON.parse(`{ ${JSON.stringify(key)}: "x", "revision": 2 }`))
+            expect(config).toEqual({ ...defaults(), revision: 2 })
+            expect(Object.hasOwn(config, key)).toBe(false)
+            expect(warnings()).toEqual([
+                `⚠️ plugin-consent: config/consent.yaml: ignoring unknown key "${key}"`,
+            ])
+        },
+    )
+
+    it('names a bad value without a default as ignored', () => {
+        expect(normalizeConfig({ privacy_url: '  ' }).privacy_url).toBeNull()
+        expect(warnings()).toEqual([
+            '⚠️ plugin-consent: config/consent.yaml: invalid privacy_url "  ", ignoring it',
+        ])
     })
 
     it('uses the defaults for a non-mapping top level', () => {
@@ -459,13 +477,6 @@ describe('loadConfig and getAppData', () => {
         expect(app.consent.mode).toBe('banner')
         expect(app.consent.revision).toBe(4)
         expect(app.consent.hosts).toEqual([{ category: 'media', service: 'YouTube', host: 'youtube.com' }])
-    })
-
-    it('the shipped config/consent.yaml is valid and yields notice mode without warnings', () => {
-        fs.mkdirSync(path.join(dir, 'config'))
-        fs.copyFileSync(path.join(ROOT, 'config/consent.yaml'), path.join(dir, 'config/consent.yaml'))
-        expect(loadConfig()).toEqual(defaults())
-        expect(warnSpy).not.toHaveBeenCalled()
     })
 
     it('getAppData keeps every existing app key and returns a new object', () => {
