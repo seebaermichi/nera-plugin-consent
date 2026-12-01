@@ -1,13 +1,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { contrast } from '@nera-static/test-utils'
 
 // The default colours are the fallbacks of the `--nera-consent-*` properties
 // in assets/consent.css. Each property must use one fallback everywhere, and
 // every text/background pair must reach WCAG 1.4.3's 4.5:1 (1.4.11's 3:1 for
 // the focus ring and borders).
 
-const CSS = fs.readFileSync(path.resolve('assets/consent.css'), 'utf8')
+const ROOT = path.resolve(import.meta.dirname, '..')
+const CSS = fs.readFileSync(path.join(ROOT, 'assets/consent.css'), 'utf8')
 
 /** `{ name: [fallback, …] }` for every `var(--nera-consent-<name>, <fallback>)`. */
 function fallbacks(css) {
@@ -24,22 +26,11 @@ function longHex(value) {
     return /^#[0-9a-f]{3}$/i.test(value) ? `#${[...value.slice(1)].map((digit) => digit + digit).join('')}` : value
 }
 
-// The stylesheet writes short hex where it can (`#fff`); the contrast check
-// works on `#rrggbb`.
+// The stylesheet writes short hex where it can (`#fff`); test-utils'
+// `contrast` takes `#rrggbb` only.
 const DEFAULTS = Object.fromEntries(
     Object.entries(fallbacks(CSS)).map(([name, values]) => [name, longHex([...values][0])]),
 )
-
-function luminance(hex) {
-    const channels = hex.slice(1).match(/../g).map((pair) => parseInt(pair, 16) / 255)
-    const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-function contrast(a, b) {
-    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-    return (light + 0.05) / (dark + 0.05)
-}
 
 const TEXT_PAIRS = [
     ['fg', 'bg'],
@@ -97,6 +88,6 @@ describe('assets/consent.css', () => {
 describe('assets/consent.js', () => {
     it('uses the storage key app.consent documents', async () => {
         const { STORAGE_KEY } = await import('../src/app-consent.js')
-        expect(fs.readFileSync(path.resolve('assets/consent.js'), 'utf8')).toContain(`const STORAGE_KEY = '${STORAGE_KEY}'`)
+        expect(fs.readFileSync(path.join(ROOT, 'assets/consent.js'), 'utf8')).toContain(`const STORAGE_KEY = '${STORAGE_KEY}'`)
     })
 })

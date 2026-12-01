@@ -13,7 +13,8 @@ import { inertStartTag, renderControls, renderPlaceholder, wrapperStart } from '
 // capturing listener logs `load:<src>` when that happens. Every load event
 // fires on the script element, so the log is the execution order.
 
-const RUNTIME = fs.readFileSync(path.resolve('assets/consent.js'), 'utf8')
+const ROOT = path.resolve(import.meta.dirname, '..')
+const RUNTIME = fs.readFileSync(path.join(ROOT, 'assets/consent.js'), 'utf8')
 
 const TEXTS = {
     placeholder_text: 'This content is provided by {service}. Loading it connects to {provider}.',
@@ -963,7 +964,7 @@ describe('Google Consent Mode (ROADMAP "Google Consent Mode", GC6)', () => {
             }],
         }
         const app = { lang: 'en', basePath: '' }
-        const views = path.resolve('views')
+        const views = path.join(ROOT, 'views')
         const render = (name) => pug.render(`include /${name}`, {
             doctype: 'html',
             filename: path.join(views, '__test.pug'),

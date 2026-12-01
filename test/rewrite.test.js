@@ -1,5 +1,5 @@
-import { load } from 'cheerio'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { $ } from '@nera-static/test-utils'
 import { buildAppConsent } from '../src/app-consent.js'
 import { normalizeConfig } from '../src/config.js'
 import { escapeHtml, inertStartTag, renderControls, renderPlaceholder, wrapperStart } from '../src/placeholder.js'
@@ -46,7 +46,6 @@ const context = (lang = 'en') => ({
     hosts: consent.hosts,
     locale: consent.locales[lang],
 })
-const $ = (html) => load(html, null, false)
 
 beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})

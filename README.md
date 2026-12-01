@@ -504,7 +504,7 @@ npx vitest run
 npm run lint
 ```
 
-`npm test` runs Vitest in watch mode. The runtime tests run in happy-dom; the fixture tests build `test/fixture/` with the real `@nera-static/core` in a temp directory and check the output with `@nera-static/validate`.
+`npm test` runs the suite once, `npm run test:watch` in watch mode. The runtime tests run in happy-dom; the fixture tests build `test/site/` with the real `@nera-static/core` in a temp directory and check the output with `@nera-static/validate`.
 
 ## 📦 License
 

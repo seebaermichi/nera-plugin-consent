@@ -67,7 +67,8 @@ function makeApp(config = CONFIG, { basePath = '', lang = 'en' } = {}) {
     return { ...app, consent: buildAppConsent(normalizeConfig(config), { app, pagesData }) }
 }
 
-const VIEWS = path.resolve('views')
+const ROOT = path.resolve(import.meta.dirname, '..')
+const VIEWS = path.join(ROOT, 'views')
 
 /** Render `body` (pug source) with the views includable as `/x`. */
 function render(body, { app = makeApp(), meta = {} } = {}) {

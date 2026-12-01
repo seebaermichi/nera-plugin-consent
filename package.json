@@ -74,9 +74,6 @@
     },
     "nera-stan": {
         "skip": {
-            "nera/test-helpers": "temporary while the stage-3 migration runs: Step 2 moves the tests onto @nera-static/test-utils and removes this entry",
-            "nera/test-no-chdir": "temporary while the stage-3 migration runs: Step 2 moves the tests onto @nera-static/test-utils and removes this entry",
-            "nera/test-no-cwd-path": "temporary while the stage-3 migration runs: Step 2 moves the tests onto @nera-static/test-utils and removes this entry",
             "nera/no-local-helper": "temporary while the stage-3 migration runs: Steps 3–4 replace the local copies with @nera-static/plugin-utils and remove this entry",
             "nera/shared-logger": "temporary while the stage-3 migration runs: Steps 3–4 replace the local copies with @nera-static/plugin-utils and remove this entry",
             "nera/no-copied-from": "temporary while the stage-3 migration runs: Steps 3–4 replace the local copies with @nera-static/plugin-utils and remove this entry",

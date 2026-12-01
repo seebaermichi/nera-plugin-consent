@@ -1,10 +1,12 @@
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useSiteCwd } from '@nera-static/test-utils'
 import { defaults, loadConfig, normalizeConfig } from '../src/config.js'
 import { buildAppConsent, withBasePath } from '../src/app-consent.js'
 import { getAppData } from '../index.js'
+
+const ROOT = path.resolve(import.meta.dirname, '..')
 
 const youtube = {
     name: 'YouTube',
@@ -430,18 +432,10 @@ describe('buildAppConsent', () => {
 })
 
 describe('loadConfig and getAppData', () => {
-    let cwd
     let dir
 
     beforeEach(() => {
-        cwd = process.cwd()
-        dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nera-consent-'))
-        process.chdir(dir)
-    })
-
-    afterEach(() => {
-        process.chdir(cwd)
-        fs.rmSync(dir, { recursive: true, force: true })
+        dir = useSiteCwd()
     })
 
     const writeConfig = (folder, content) => {
@@ -469,7 +463,7 @@ describe('loadConfig and getAppData', () => {
 
     it('the shipped config/consent.yaml is valid and yields notice mode without warnings', () => {
         fs.mkdirSync(path.join(dir, 'config'))
-        fs.copyFileSync(path.join(cwd, 'config/consent.yaml'), path.join(dir, 'config/consent.yaml'))
+        fs.copyFileSync(path.join(ROOT, 'config/consent.yaml'), path.join(dir, 'config/consent.yaml'))
         expect(loadConfig()).toEqual(defaults())
         expect(warnSpy).not.toHaveBeenCalled()
     })

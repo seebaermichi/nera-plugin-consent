@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest'
 // code: the theming table must list every `--nera-consent-*` property of
 // assets/consent.css with its real default.
 
-const README = fs.readFileSync(path.resolve('README.md'), 'utf8')
-const CSS = fs.readFileSync(path.resolve('assets/consent.css'), 'utf8')
+const ROOT = path.resolve(import.meta.dirname, '..')
+const README = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')
+const CSS = fs.readFileSync(path.join(ROOT, 'assets/consent.css'), 'utf8')
 
 /** The text under `heading` up to the next heading of the same or a higher level. */
 function section(markdown, heading) {
@@ -58,7 +59,7 @@ describe('no compliance claim', () => {
     const shipped = ['README.md', 'CHANGELOG.md', 'config/consent.yaml', 'src/texts.js']
 
     it.each(shipped)('%s claims no compliance', (file) => {
-        expect(fs.readFileSync(path.resolve(file), 'utf8')).not.toMatch(CLAIM)
+        expect(fs.readFileSync(path.join(ROOT, file), 'utf8')).not.toMatch(CLAIM)
     })
 
     it('README says the texts are defaults, not legal advice', () => {
