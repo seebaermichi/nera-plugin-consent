@@ -1,9 +1,9 @@
 /*! @nera-static/plugin-consent runtime — https://github.com/seebaermichi/nera-plugin-consent */
-// The visitor-side half of the plugin (ROADMAP "Runtime behaviour"). It reads
+// The visitor-side half of the plugin. It reads
 // the stored choice, shows the banner or the notice when there is none, and
 // activates gated scripts and embeds (iframes and media) whose category is
 // granted. Everything it acts on is found through a `data-consent*`
-// attribute, never a class (D7).
+// attribute, never a class.
 // Linked with `defer`, so it runs once the document is parsed.
 (() => {
     'use strict'
@@ -51,7 +51,7 @@
 
     const onlyConfigured = (ids) => configured.filter((id) => ids.includes(id))
 
-    /** The stored choice if it is valid for this page (ROADMAP "Storage format"), else null. */
+    /** The stored choice if it is valid for this page (README "JavaScript API"), else null. */
     function readChoice() {
         if (!root) return null
         let choice
@@ -77,7 +77,7 @@
 
     /**
      * The category → signals map on the head include's `default` script
-     * (ROADMAP "Google Consent Mode default"), or null: no such script, or
+     * (README "Google Consent Mode default"), or null: no such script, or
      * its JSON is not a map of string lists. Without a default on the page an
      * update means nothing, so then none is sent.
      */
@@ -155,7 +155,7 @@
     const gatedEmbeds = (scope) =>
         pending('iframe[data-consent], embed[data-consent], object[data-consent], video[data-consent], audio[data-consent]', scope)
 
-    // The build renames these to `data-consent-<name>` (ROADMAP "Gated media").
+    // The build renames these to `data-consent-<name>` (README "Gated media").
     const LOADING = ['src', 'data', 'poster', 'srcset']
     const MEDIA = new Set(['VIDEO', 'AUDIO'])
     const MEDIA_CHILDREN = new Set(['SOURCE', 'TRACK'])
@@ -356,7 +356,7 @@
         ['[data-consent-save]', (control) => choose(ticked(), control)],
         ['[data-consent-dismiss]', (control) => choose([], control)],
         ['[data-consent-load]', (control) => {
-            // D3: this one embed, for this page view; nothing is stored.
+            // This one embed, for this page view; nothing is stored.
             const wrapper = control.closest('[data-consent-embed]')
             if (wrapper) {
                 gatedEmbeds(wrapper).filter((element) => element.parentElement === wrapper).forEach(activateEmbed)

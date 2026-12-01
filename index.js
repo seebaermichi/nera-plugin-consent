@@ -4,6 +4,7 @@
 // [{ from, to }]) and stay synchronous; the work lives in src/.
 
 import { assertCoreVersion } from '@nera-static/plugin-utils/guard'
+import { pageLang } from '@nera-static/plugin-utils/lang'
 import { buildAppConsent } from './src/app-consent.js'
 import { assetEntries } from './src/assets.js'
 import { loadConfig } from './src/config.js'
@@ -49,8 +50,7 @@ export function getMetaData({ app = {}, pagesData = [] } = {}) {
     const consent = app.consent || buildAppConsent(loadConfig({ app }), { app, pagesData })
 
     return pagesData.map((page) => {
-        const lang = page.meta?.lang || app.lang
-        const locale = consent.locales[lang] || consent.locales.en
+        const locale = consent.locales[pageLang(page.meta, app)] || consent.locales.en
         let content
         try {
             content = rewriteEmbeds(page.content, { hosts: consent.hosts, locale })

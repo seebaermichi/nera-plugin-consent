@@ -2,6 +2,8 @@ import fs from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSiteCwd } from '@nera-static/test-utils'
 import * as plugin from '../index.js'
+import { buildAppConsent } from '../src/app-consent.js'
+import { normalizeConfig } from '../src/config.js'
 
 const TOO_OLD_CORE = {
     'package.json': '{}',
@@ -71,5 +73,14 @@ describe('core version guard', () => {
         const app = { lang: 'en', consent: { mode: 'banner', hosts: [], locales: { en: {} } } }
         expect(plugin.getMetaData({ app, pagesData })[0]).toBe(pagesData[0])
         expect(warn).not.toHaveBeenCalled()
+    })
+
+    it('getMetaData writes the placeholder in the trimmed page language', () => {
+        const config = { categories: [{ id: 'media', services: [{ name: 'YouTube', provider: 'Google', purpose: 'Videos.', hosts: ['youtube.com'] }] }] }
+        const app = { lang: 'en' }
+        const pagesData = [{ content: '<iframe src="https://www.youtube.com/embed/a"></iframe>', meta: { lang: 'de ' } }]
+        const consent = buildAppConsent(normalizeConfig(config), { app, pagesData })
+        const [page] = plugin.getMetaData({ app: { ...app, consent }, pagesData })
+        expect(page.content).toContain('>YouTube laden</button>')
     })
 })

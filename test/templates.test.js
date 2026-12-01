@@ -360,3 +360,42 @@ describe('embed.pug (D2)', () => {
             .toThrow(/`attributes` option/)
     })
 })
+
+describe('the page language, trimmed', () => {
+    // `meta.lang: 'de '` and `app.lang: 'de '` are `de`, as in getMetaData
+    // and app.consent.locales; a blank page language falls back to the site's.
+    const appWith = (config, siteLang) => {
+        const app = { lang: siteLang, basePath: '' }
+        const pagesData = [{ meta: { lang: 'de ' } }, { meta: { lang: '  ' } }]
+        return { ...app, consent: buildAppConsent(normalizeConfig(config), { app, pagesData }) }
+    }
+
+    it('keys app.consent.locales by the trimmed language and skips a blank one', () => {
+        expect(appWith(CONFIG, 'en').consent.languages).toEqual(['de', 'en'])
+        expect(appWith(CONFIG, ' fr ').consent.languages).toEqual(['de', 'en', 'fr'])
+    })
+
+    it.each([
+        ['a page language with spaces', { meta: { lang: 'de ' } }, 'en'],
+        ['a site language with spaces', { meta: {} }, 'de '],
+        ['a blank page language and a site language with spaces', { meta: { lang: '  ' } }, 'de '],
+    ])('renders every view in German for %s', (_, { meta }, siteLang) => {
+        const app = appWith(CONFIG, siteLang)
+        expect(view('banner', { app, meta })('[data-consent-reject-all]').text()).toBe('Alle ablehnen')
+        expect(view('banner', { app, meta })('[data-consent-banner] a').attr('href')).toBe('/de/datenschutz.html')
+        expect(view('settings', { app, meta })('#nera-consent-dialog-title').text()).toBe('Datenschutz-Einstellungen')
+        const notice = view('notice', { app: appWith({}, siteLang), meta })
+        expect(notice('[data-consent-dismiss]').text()).toBe('Verstanden')
+        const embed = render(
+            'include /embed\n+consent-embed({ category: "media", service: "YouTube", src: "https://youtube.com/e" })',
+            { app, meta },
+        )
+        expect(embed).toContain('>YouTube laden</button>')
+    })
+
+    it('falls back to en for an unknown language', () => {
+        const app = appWith(CONFIG, 'en')
+        expect(view('banner', { app, meta: { lang: 'fr' } })('[data-consent-reject-all]').text()).toBe('Reject all')
+        expect(view('settings', { app, meta: { lang: 'fr' } })('#nera-consent-dialog-title').text()).toBe('Privacy settings')
+    })
+})

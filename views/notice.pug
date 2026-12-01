@@ -1,4 +1,4 @@
-//- @nera-static/plugin-consent: the info notice (ROADMAP issue decision 5).
+//- @nera-static/plugin-consent: the info notice (README "Markup contract").
 //-
 //-     include /vendor/plugin-consent/notice
 //-
@@ -6,7 +6,8 @@
 //- categories; nothing on the site needs consent). It is rendered `hidden`;
 //- the runtime shows it until the visitor dismisses it with "Got it".
 if app.consent && app.consent.mode === 'notice'
-    - const consentNotice = app.consent.locales[(meta && meta.lang) || app.lang] || app.consent.locales.en
+    - const consentLang = [meta && meta.lang, app.lang].map((lang) => (typeof lang === 'string' ? lang.trim() : '')).find(Boolean)
+    - const consentNotice = app.consent.locales[consentLang] || app.consent.locales.en
     section.nera-consent.nera-consent--notice(
         data-consent-notice
         data-consent-revision=app.consent.revision

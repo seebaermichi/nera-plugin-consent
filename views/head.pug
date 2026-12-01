@@ -1,4 +1,4 @@
-//- @nera-static/plugin-consent: the configured scripts, gated (ROADMAP
+//- @nera-static/plugin-consent: the configured scripts, gated (README
 //- "Gated scripts").
 //-
 //-     head
@@ -10,8 +10,8 @@
 //- raw (a script's text is never entity-decoded), with `</script` and `<!--`
 //- escaped so it cannot end the element early.
 //-
-//- With Google Consent Mode on (`app.consent.google`, ROADMAP "Google Consent
-//- Mode") one live inline script comes first: the `dataLayer`/`gtag` stub and
+//- With Google Consent Mode on (`app.consent.google`, README "Google Consent
+//- Mode v2") one live inline script comes first: the `dataLayer`/`gtag` stub and
 //- `gtag('consent', 'default', …)` with every signal denied, so it runs before
 //- any Google tag. Its `data-consent-google` holds the category → signals map
 //- the runtime sends `update` from. Keep this include above every Google tag.

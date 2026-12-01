@@ -1,16 +1,17 @@
-//- @nera-static/plugin-consent: the settings dialog (ROADMAP "Markup contract").
+//- @nera-static/plugin-consent: the settings dialog (README "Markup contract").
 //-
 //-     include /vendor/plugin-consent/settings
 //-
 //- Place it at the end of <body>, next to banner.pug. Renders only in
 //- 'banner' mode. A native <dialog>: the runtime opens it modally from any
-//- `[data-consent-open]` element (D4), which moves focus in, keeps it there
+//- `[data-consent-open]` element, which moves focus in, keeps it there
 //- and closes on Escape; focus returns to the opener on close. Close is a
 //- native `<form method="dialog">` submit and changes no stored choice. No
 //- category checkbox is ever rendered `checked`: the runtime ticks the stored
 //- choice on open, so nothing is pre-selected (legal floor).
 if app.consent && app.consent.mode === 'banner'
-    - const consentSettings = app.consent.locales[(meta && meta.lang) || app.lang] || app.consent.locales.en
+    - const consentLang = [meta && meta.lang, app.lang].map((lang) => (typeof lang === 'string' ? lang.trim() : '')).find(Boolean)
+    - const consentSettings = app.consent.locales[consentLang] || app.consent.locales.en
     - const consentTexts = consentSettings.texts
     dialog.nera-consent-dialog(data-consent-dialog aria-labelledby='nera-consent-dialog-title')
         form.nera-consent-dialog__form(method='dialog')

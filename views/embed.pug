@@ -1,4 +1,4 @@
-//- @nera-static/plugin-consent: a hand-placed two-click embed (ROADMAP D2).
+//- @nera-static/plugin-consent: a hand-placed two-click embed (README "Embeds in your pages").
 //-
 //-     include /vendor/plugin-consent/embed
 //-     +consent-embed({
@@ -19,7 +19,7 @@
 //-
 //- This mirrors `src/placeholder.js#renderPlaceholder` byte for byte; the
 //- template test holds the two together. Keep every `data-consent*`
-//- attribute when you edit a published copy (D7).
+//- attribute when you edit a published copy.
 mixin consent-embed(embed)
     -
         if (Object.keys(attributes).length > 0) {
@@ -32,7 +32,8 @@ mixin consent-embed(embed)
             !consentBasePath || typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//') ||
             url === consentBasePath || url.startsWith(`${consentBasePath}/`) ? url : `${consentBasePath}${url}`
 
-        const consentLocale = app.consent.locales[(meta && meta.lang) || app.lang] || app.consent.locales.en
+        const consentLang = [meta && meta.lang, app.lang].map((lang) => (typeof lang === 'string' ? lang.trim() : '')).find(Boolean)
+        const consentLocale = app.consent.locales[consentLang] || app.consent.locales.en
         const consentCategory = consentLocale.categories.find((category) => category.id === embed.category)
         const consentService = consentCategory && consentCategory.services.find((service) => service.name === embed.service)
         if (!consentService) {

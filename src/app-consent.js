@@ -1,4 +1,5 @@
-import { localize } from '@nera-static/plugin-utils/lang'
+import { localize, siteLang } from '@nera-static/plugin-utils/lang'
+import { textOr } from '@nera-static/plugin-utils/values'
 import { withBasePath } from '@nera-static/plugin-utils/urls'
 import { FALLBACK_LANG, LOCALIZE_OPTIONS, builtinCategory, resolveTexts } from './texts.js'
 import { CONFIG_FILE, GOOGLE_REQUIRED_SIGNALS, GOOGLE_SIGNALS } from './config.js'
@@ -16,15 +17,15 @@ const mode = (config) => {
 }
 
 /**
- * The languages the views can ask for: `app.lang`, every page's `meta.lang`,
- * every `texts` language, and always `en`, sorted for a deterministic output.
+ * The languages the views can ask for: `app.lang`, every page's `meta.lang`
+ * (each trimmed, a blank one left out), every `texts` language, and always
+ * `en`, sorted for a deterministic output.
  */
 function collectLanguages(config, app, pagesData) {
-    const languages = new Set([FALLBACK_LANG, ...Object.keys(config.texts)])
-    if (typeof app.lang === 'string' && app.lang !== '') languages.add(app.lang)
+    const languages = new Set([FALLBACK_LANG, ...Object.keys(config.texts), siteLang(app, FALLBACK_LANG)])
     for (const page of pagesData || []) {
-        const lang = page?.meta?.lang
-        if (typeof lang === 'string' && lang !== '') languages.add(lang)
+        const lang = textOr(page?.meta?.lang)
+        if (lang !== undefined) languages.add(lang)
     }
     return [...languages].sort()
 }

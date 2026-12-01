@@ -1,15 +1,16 @@
-//- @nera-static/plugin-consent: the first layer (ROADMAP "Markup contract").
+//- @nera-static/plugin-consent: the first layer (README "Markup contract").
 //-
 //-     include /vendor/plugin-consent/banner
 //-
 //- Place it at the end of <body>, next to settings.pug. Renders only in
 //- 'banner' mode (at least one category). It is rendered `hidden`; the runtime
 //- shows it while the visitor has made no choice. Accept all, Reject all and
-//- Settings are fixed in this order and share one class (legal floor, D6):
+//- Settings are fixed in this order and share one class (legal floor):
 //- keep all three when you edit a published copy, and keep every
-//- `data-consent*` attribute, which the runtime binds to (D7).
+//- `data-consent*` attribute, which the runtime binds to.
 if app.consent && app.consent.mode === 'banner'
-    - const consentBanner = app.consent.locales[(meta && meta.lang) || app.lang] || app.consent.locales.en
+    - const consentLang = [meta && meta.lang, app.lang].map((lang) => (typeof lang === 'string' ? lang.trim() : '')).find(Boolean)
+    - const consentBanner = app.consent.locales[consentLang] || app.consent.locales.en
     section.nera-consent(
         data-consent-banner
         data-consent-revision=app.consent.revision
