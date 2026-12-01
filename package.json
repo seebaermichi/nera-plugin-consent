@@ -1,6 +1,6 @@
 {
     "name": "@nera-static/plugin-consent",
-    "version": "1.1.0",
+    "version": "2.0.0",
     "description": "A plugin for Nera static site generator that adds a consent banner and settings dialog, and keeps scripts and embeds inert until the visitor agrees, all from config/consent.yaml.",
     "main": "index.js",
     "type": "module",
@@ -8,11 +8,9 @@
         ".": "./index.js"
     },
     "bin": {
-        "nera-consent": "bin/publish-template.js",
-        "nera-consent-config": "bin/publish-config.js"
+        "nera-consent": "bin/publish-template.js"
     },
     "scripts": {
-        "publish-config": "node ./bin/publish-config.js",
         "publish-template": "node ./bin/publish-template.js",
         "lint": "nera-stan",
         "test": "vitest run",
@@ -71,12 +69,5 @@
         "husky": "^9.1.7",
         "pug": "^3.0.4",
         "vitest": "^5.0.5"
-    },
-    "nera-stan": {
-        "skip": {
-            "nera/no-copied-from": "temporary while the stage-3 migration runs: Step 5 strips the remaining ROADMAP references from src/, views/ and assets/consent.js and removes this entry",
-            "structure/plugin-tree": "temporary while the stage-3 migration runs: Step 6 drops the nera-consent-config bin and removes this entry",
-            "structure/readme-outline": "temporary while the stage-3 migration runs: Step 6 rewrites the README to the outline and removes this entry"
-        }
     }
 }

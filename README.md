@@ -7,7 +7,7 @@ A plugin for the [Nera](https://github.com/seebaermichi/nera) static site genera
 
 📖 **Documentation:** [nera.js.org](https://nera.js.org)
 
-> Requires `@nera-static/core` **4.13.0 or later** (see [Compatibility](#compatibility)).
+> Requires `@nera-static/core` **4.13.0 or later** (see [Compatibility](#-compatibility)).
 
 **The texts this plugin ships are defaults, not legal advice.** The plugin implements a technical floor (below). It does not make your site compliant with any law; check your texts, your services and your privacy policy yourself or with someone qualified to advise you.
 
@@ -36,12 +36,20 @@ These hold whatever `config/consent.yaml` says. No key exists that weakens them;
 ## 🚀 Installation
 
 ```bash
-npm install @nera-static/plugin-consent
-npx nera-consent-config    # copies the documented config/consent.yaml
-npx nera-consent           # copies the views to views/vendor/plugin-consent/
+nera add consent
 ```
 
-Nera detects the plugin on `nera build`. `config/consent.yaml` is optional: without it the site is in notice mode. Both commands skip a file or folder that already exists; `--force` overwrites it (and discards your edits).
+`nera add` installs the package, copies the documented `config/consent.yaml` into your site and publishes the views to `views/vendor/plugin-consent/` (see [Template Publishing](#️-template-publishing)). By hand:
+
+```bash
+npm install @nera-static/plugin-consent
+cp node_modules/@nera-static/plugin-consent/config/consent.yaml config/
+npx nera-consent
+```
+
+Nera detects the plugin on `nera build`. `config/consent.yaml` is optional: without it the site is in notice mode. `nera add` keeps a `config/consent.yaml` that already exists; to start over from the plugin's current default, and discard your edits, copy the file by hand as above.
+
+## 🧩 Usage
 
 Plugins cannot touch layouts, so wiring the views and the runtime into your layout is the one manual step:
 
@@ -67,21 +75,7 @@ html(lang=meta.lang || app.lang)
 - `consent.js` and `consent.css` are copied to `public/_nera/` on every build and get `base_path` and asset hashing like any other asset. Load the runtime with `defer`.
 - While the banner or notice shows, `consent.css` sets `padding-bottom` on `html[data-consent-reserve] body` so the page can scroll clear of it. That rule overrides your own `body` `padding-bottom` for as long as either shows.
 
-## The settings link
-
-Visitors must be able to change or withdraw their choice at any time, so place a link or button that reopens the settings dialog, typically in the footer. Any element with `data-consent-open` does it, without inline JavaScript:
-
-```pug
-a(href='/privacy.html' data-consent-open) Privacy settings
-```
-
-```html
-<button type="button" data-consent-open>Privacy settings</button>
-```
-
-On a link, the `href` is the fallback: without the dialog on the page (or without JavaScript) the link simply goes to your privacy page. From your own scripts, call `window.neraConsent.open()`.
-
-The link also receives keyboard focus once a choice hides the banner, so a keyboard user lands next to the way back instead of at the top of the page: the runtime focuses the first visible `data-consent-open` element outside the banner, the dialog and embed placeholders.
+Then place the [settings link](#the-settings-link) and, once your site loads something that needs consent, add its categories (see [Configuration](#️-configuration)).
 
 ## ⚙️ Configuration
 
@@ -181,6 +175,22 @@ Pass the iframe's attributes in `attributes`, not as Pug attributes. `category` 
 
 Anything you can configure under `scripts` you can also write by hand, anywhere in a page or view, in the same form (see [Markup contract](#markup-contract)). The runtime treats both alike.
 
+## The settings link
+
+Visitors must be able to change or withdraw their choice at any time, so place a link or button that reopens the settings dialog, typically in the footer. Any element with `data-consent-open` does it, without inline JavaScript:
+
+```pug
+a(href='/privacy.html' data-consent-open) Privacy settings
+```
+
+```html
+<button type="button" data-consent-open>Privacy settings</button>
+```
+
+On a link, the `href` is the fallback: without the dialog on the page (or without JavaScript) the link simply goes to your privacy page. From your own scripts, call `window.neraConsent.open()`.
+
+The link also receives keyboard focus once a choice hides the banner, so a keyboard user lands next to the way back instead of at the top of the page: the runtime focuses the first visible `data-consent-open` element outside the banner, the dialog and embed placeholders.
+
 ## Google Consent Mode v2
 
 Sites that load Google tags (gtag.js, Google Tag Manager) for visitors in the EEA are expected by Google to send Consent Mode v2 signals: a `default` state before any Google tag runs and an `update` once the visitor chooses. The plugin sends both when you turn it on. It is off by default; without the key the plugin writes nothing to `dataLayer`.
@@ -234,7 +244,7 @@ Consent Mode does not make Google tags harmless: once a category is granted, the
 
 ## Texts and languages
 
-Each text resolves per page language (`meta.lang || app.lang`), first hit wins:
+Each text resolves per page language (`meta.lang`, else `app.lang`; surrounding spaces are trimmed, and a blank value counts as absent), first hit wins:
 
 1. `config/consent.yaml` → `texts.<lang>.<key>`
 2. `app.translations[<lang>]['consent.<key>']` (your `config/app.yaml` translations)
@@ -269,106 +279,6 @@ texts:
         settings: Paramètres
 ```
 
-## Markup contract
-
-The attributes below and the BEM classes are public contract (`@nera-static/validate` 1.6.0 and later read them: `privacy-third-party` skips gated markup, and `privacy-consent-leak` reports an element marked `data-consent` that still loads); renaming any of them is a major release. The runtime binds to the `data-consent*` attributes only, never to classes: restyle or rename classes in your published views freely, but keep every `data-consent*` attribute.
-
-### Gated scripts
-
-```html
-<script type="text/plain" data-consent="analytics" data-src="https://matomo.example.com/matomo.js" async></script>
-<script type="text/plain" data-consent="analytics">var _paq = window._paq || [];</script>
-<script type="text/plain" data-consent="analytics" data-type="module" data-src="/js/stats.js"></script>
-```
-
-- `type="text/plain"` makes the element inert until the runtime activates it.
-- `data-consent="<category id>"` — required; the category whose consent activates it.
-- `data-src` — the script URL (root-absolute values get `base_path`); absent for an inline script.
-- `data-type="module"` — activated as `type="module"`.
-- Every other attribute (`async`, `defer`, `integrity`, `crossorigin`, `nonce`, `id`, `data-*` …) is copied to the activated script unchanged.
-
-### Google Consent Mode default
-
-```html
-<script data-consent-google="{&quot;analytics&quot;:[&quot;analytics_storage&quot;]}">window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments) } gtag('consent', 'default', {"ad_storage":"denied",…});</script>
-```
-
-- `data-consent-google` — JSON map of category id → Consent Mode signals (`app.consent.google.signals`). The runtime sends `gtag('consent', 'update', …)` from it; without this element on the page it sends nothing.
-- The script is live (no `type`), emitted by the head include **before** the gated scripts, so the `default` runs before any Google tag.
-
-Only with `google_consent_mode` on (see [Google Consent Mode v2](#google-consent-mode-v2)).
-
-### Gated iframes
-
-```html
-<div class="nera-consent-embed" data-consent-embed data-consent="media">
-    <iframe data-consent="media" data-consent-src="https://www.youtube-nocookie.com/embed/abc" title="…" width="560" height="315" allow="…" hidden></iframe>
-    <div class="nera-consent-embed__placeholder">
-        <p class="nera-consent-embed__text">… connects to <strong>Google Ireland Limited</strong> …</p>
-        <button class="nera-consent-embed__load" type="button" data-consent-load>…</button>
-        <a class="nera-consent-embed__privacy" href="https://policies.google.com/privacy" rel="noopener">…</a>
-        <button class="nera-consent-embed__settings" type="button" data-consent-open>…</button>
-    </div>
-</div>
-```
-
-The build writes it on one line; it is shown indented here.
-
-### Gated media
-
-```html
-<div class="nera-consent-embed" data-consent-embed data-consent="media">
-    <video data-consent="media" controls data-consent-poster="https://cdn.example.com/p.jpg" hidden>
-        <source data-consent-src="https://cdn.example.com/v.webm" type="video/webm">
-        <track data-consent-src="https://cdn.example.com/c.vtt" kind="captions">
-        …fallback content…
-    </video>
-    <div class="nera-consent-embed__placeholder">…the same controls as for an iframe…</div>
-</div>
-```
-
-- **Which elements.** Besides `<iframe>`, the build gates `<embed>`, `<object>`, `<video>` and `<audio>`. An element is gated when any URL it loads through a loading attribute has a configured host, matched exactly as for iframes: `embed[src]`, `object[data]`, `video[src]`, `video[poster]`, `audio[src]`, and for `<video>` / `<audio>` also their child `<source src>`, `<source srcset>` (every candidate URL) and `<track src>`.
-- **Inert form.** Every loading attribute of a gated element and of its `<source>` / `<track>` children is renamed in place to `data-consent-<name>` (`data-consent-src`, `data-consent-data`, `data-consent-poster`, `data-consent-srcset`), own-host ones included, so nothing of the element loads before consent. The element gets `data-consent="<category>"` and `hidden`; children get neither. Every other attribute stays, in source order.
-- **Wrapper and controls.** The same `div.nera-consent-embed` wrapper and placeholder as for an iframe; the placeholder follows the element. The element's fallback content is kept as is, except that gated elements inside it are gated in turn, each with its own placeholder.
-- **Mixed categories fail the build.** An element whose gated URLs belong to services of different categories cannot be gated by one `data-consent`, so the build fails with the page, the tag and the categories. Split such an element into one per category.
-- **Not gated:** `<img>`, `<picture>` and its `<source srcset>`, CSS `url()`, `<link>`. Own-host and relative URLs never gate an element. The `+consent-embed` mixin renders iframes only.
-- **Runtime.** Activating a gated element (consent, or its placeholder's load button) drops `hidden`, sets every `data-consent-<name>` back as `<name>` (on a media element its `<source>` / `<track>` children first) and calls `load()` on `<video>` / `<audio>`. A placeholder's load button activates only the element directly in its wrapper, never a gated element nested in that element's fallback.
-
-### Runtime hooks
-
-| attribute | on | meaning |
-|---|---|---|
-| `data-consent="<id>"` | gated script, gated iframe or media element, embed wrapper | category that activates it |
-| `data-src` | gated script | script URL |
-| `data-type="module"` | gated script | activate as a module |
-| `data-consent-src` | gated iframe, `<embed>`, `<video>`, `<audio>`, their `<source>` / `<track>` | the `src` |
-| `data-consent-data` | gated `<object>` | the `data` URL |
-| `data-consent-poster` | gated `<video>` | the `poster` URL |
-| `data-consent-srcset` | `<source>` in a gated `<video>` / `<audio>` | the `srcset` |
-| `data-consent-embed` | placeholder wrapper | one two-click embed |
-| `data-consent-load` | button in a placeholder | load this one embed now |
-| `data-consent-open` | any element | open the settings dialog |
-| `data-consent-banner` | banner root | carries `data-consent-revision` and `data-consent-categories` (space-separated ids) |
-| `data-consent-notice` | notice root | carries `data-consent-revision` |
-| `data-consent-dialog` | the settings `<dialog>` | |
-| `data-consent-accept-all` / `data-consent-reject-all` | buttons in banner and dialog | grant all / only necessary |
-| `data-consent-save` | button in the dialog | store exactly the ticked categories |
-| `data-consent-category="<id>"` | checkbox in the dialog | one category |
-| `data-consent-dismiss` | "Got it" in the notice | store the notice as seen |
-| `data-consent-state="active"` | gated script / iframe / media element, set by the runtime | already activated (never twice) |
-| `data-consent-google` | the Consent Mode default `<script>` (head include) | category → signals map the runtime sends `update` from |
-
-### BEM blocks
-
-`nera-consent` (the banner; `nera-consent--notice` for the notice), `nera-consent-dialog` (the settings dialog) and `nera-consent-embed` (the placeholder). All styling uses `--nera-consent-*` custom properties (see [Theming](#theming)). The elements, as the published views render them:
-
-- **`section.nera-consent`** (`views/banner.pug`, `data-consent-banner`, `aria-labelledby` → the title, rendered `hidden`): `h2.__title#nera-consent-title`, `p.__text` (`banner_text`, then `a.__link` → privacy page, left out without `privacy_url`), `div.__actions` with exactly three `button.__button` in fixed order: Accept all (`data-consent-accept-all`), Reject all (`data-consent-reject-all`), Settings (`data-consent-open`). No modifier on any of them.
-- **`section.nera-consent.nera-consent--notice`** (`views/notice.pug`, `data-consent-notice`, `aria-labelledby` → its text, rendered `hidden`): `p.__text#nera-consent-notice-text` (`notice_text` + `a.__link`), `div.__actions` with one `button.__button` (`data-consent-dismiss`).
-- **`dialog.nera-consent-dialog`** (`views/settings.pug`, `data-consent-dialog`, `aria-labelledby` → its title): one `form.__form[method=dialog]` holding `button.__close[type=submit]` (× with `aria-label`/`title` = `close`), `h2.__title#nera-consent-dialog-title`, `p.__text` (+ `a.__link`), then one `div.__category` per category: first `necessary` (its checkbox `checked disabled`, no `data-consent-category`, `span.__status` "(Always active)"), then each configured one: `label.__label` wrapping `input.__checkbox[type=checkbox][data-consent-category]` (never `checked` in the markup) and the label text, `p.__description` when there is one, and per service `div.__service` with `h3.__service-name`, `dl.__details` (provider, purpose), `p > a.__link` (the service's privacy link, when set) and `table.__table` (caption `cookies_heading`, columns name/duration/purpose; only when the service lists cookies). Last `div.__actions` with three `button.__button`: Accept all, Reject all, Save selection (`data-consent-save`).
-- **`div.nera-consent-embed`**: the placeholder under [Gated iframes](#gated-iframes) (`views/embed.pug` renders it too).
-
-`views/head.pug` emits no classes: only the [Google Consent Mode default](#google-consent-mode-default) script (when on) and the gated `<script>` elements of [Gated scripts](#gated-scripts), inline code raw with `</script` and `<!--` escaped (`<\/script`, `<\!--`) so it cannot end the element.
-
 ## JavaScript API
 
 The runtime exposes `window.neraConsent`:
@@ -397,7 +307,166 @@ The choice is stored in `localStorage` under `nera-consent`, as JSON:
 
 `timestamp` records when the choice was made. When storage is blocked (a private window, say), the choice holds for the current page view only and the banner shows again on the next one.
 
-## `app.consent`
+## 🛠️ Template Publishing
+
+`nera add consent` publishes the views for you. To publish them by hand, run from the site's root:
+
+```bash
+npx nera-consent
+```
+
+This copies `banner.pug`, `settings.pug`, `notice.pug`, `head.pug` and `embed.pug` to `views/vendor/plugin-consent/` (`theme/views/vendor/…` on a site with a `theme/` folder). Publishing skips a `vendor/plugin-consent/` folder that already exists, so your edits are never silently overwritten; `npx nera-consent --force` overwrites it. A copy published by an older release keeps its old markup: re-publish after an update to pick up changes to the views.
+
+## 🎨 Styling
+
+The banner, dialog, notice and placeholder are styled by `public/_nera/consent.css` through `--nera-consent-*` custom properties ([Theming](#theming)). Classes are yours to change in your published views; the `data-consent*` attributes of the [Markup contract](#markup-contract) are not.
+
+### Markup contract
+
+The attributes below and the BEM classes are public contract (`@nera-static/validate` 1.6.0 and later read them: `privacy-third-party` skips gated markup, and `privacy-consent-leak` reports an element marked `data-consent` that still loads); renaming any of them is a major release. The runtime binds to the `data-consent*` attributes only, never to classes: restyle or rename classes in your published views freely, but keep every `data-consent*` attribute.
+
+#### Gated scripts
+
+```html
+<script type="text/plain" data-consent="analytics" data-src="https://matomo.example.com/matomo.js" async></script>
+<script type="text/plain" data-consent="analytics">var _paq = window._paq || [];</script>
+<script type="text/plain" data-consent="analytics" data-type="module" data-src="/js/stats.js"></script>
+```
+
+- `type="text/plain"` makes the element inert until the runtime activates it.
+- `data-consent="<category id>"` — required; the category whose consent activates it.
+- `data-src` — the script URL (root-absolute values get `base_path`); absent for an inline script.
+- `data-type="module"` — activated as `type="module"`.
+- Every other attribute (`async`, `defer`, `integrity`, `crossorigin`, `nonce`, `id`, `data-*` …) is copied to the activated script unchanged.
+
+#### Google Consent Mode default
+
+```html
+<script data-consent-google="{&quot;analytics&quot;:[&quot;analytics_storage&quot;]}">window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments) } gtag('consent', 'default', {"ad_storage":"denied",…});</script>
+```
+
+- `data-consent-google` — JSON map of category id → Consent Mode signals (`app.consent.google.signals`). The runtime sends `gtag('consent', 'update', …)` from it; without this element on the page it sends nothing.
+- The script is live (no `type`), emitted by the head include **before** the gated scripts, so the `default` runs before any Google tag.
+
+Only with `google_consent_mode` on (see [Google Consent Mode v2](#google-consent-mode-v2)).
+
+#### Gated iframes
+
+```html
+<div class="nera-consent-embed" data-consent-embed data-consent="media">
+    <iframe data-consent="media" data-consent-src="https://www.youtube-nocookie.com/embed/abc" title="…" width="560" height="315" allow="…" hidden></iframe>
+    <div class="nera-consent-embed__placeholder">
+        <p class="nera-consent-embed__text">… connects to <strong>Google Ireland Limited</strong> …</p>
+        <button class="nera-consent-embed__load" type="button" data-consent-load>…</button>
+        <a class="nera-consent-embed__privacy" href="https://policies.google.com/privacy" rel="noopener">…</a>
+        <button class="nera-consent-embed__settings" type="button" data-consent-open>…</button>
+    </div>
+</div>
+```
+
+The build writes it on one line; it is shown indented here.
+
+#### Gated media
+
+```html
+<div class="nera-consent-embed" data-consent-embed data-consent="media">
+    <video data-consent="media" controls data-consent-poster="https://cdn.example.com/p.jpg" hidden>
+        <source data-consent-src="https://cdn.example.com/v.webm" type="video/webm">
+        <track data-consent-src="https://cdn.example.com/c.vtt" kind="captions">
+        …fallback content…
+    </video>
+    <div class="nera-consent-embed__placeholder">…the same controls as for an iframe…</div>
+</div>
+```
+
+- **Which elements.** Besides `<iframe>`, the build gates `<embed>`, `<object>`, `<video>` and `<audio>`. An element is gated when any URL it loads through a loading attribute has a configured host, matched exactly as for iframes: `embed[src]`, `object[data]`, `video[src]`, `video[poster]`, `audio[src]`, and for `<video>` / `<audio>` also their child `<source src>`, `<source srcset>` (every candidate URL) and `<track src>`.
+- **Inert form.** Every loading attribute of a gated element and of its `<source>` / `<track>` children is renamed in place to `data-consent-<name>` (`data-consent-src`, `data-consent-data`, `data-consent-poster`, `data-consent-srcset`), own-host ones included, so nothing of the element loads before consent. The element gets `data-consent="<category>"` and `hidden`; children get neither. Every other attribute stays, in source order.
+- **Wrapper and controls.** The same `div.nera-consent-embed` wrapper and placeholder as for an iframe; the placeholder follows the element. The element's fallback content is kept as is, except that gated elements inside it are gated in turn, each with its own placeholder.
+- **Mixed categories fail the build.** An element whose gated URLs belong to services of different categories cannot be gated by one `data-consent`, so the build fails with the page, the tag and the categories. Split such an element into one per category.
+- **Not gated:** `<img>`, `<picture>` and its `<source srcset>`, CSS `url()`, `<link>`. Own-host and relative URLs never gate an element. The `+consent-embed` mixin renders iframes only.
+- **Runtime.** Activating a gated element (consent, or its placeholder's load button) drops `hidden`, sets every `data-consent-<name>` back as `<name>` (on a media element its `<source>` / `<track>` children first) and calls `load()` on `<video>` / `<audio>`. A placeholder's load button activates only the element directly in its wrapper, never a gated element nested in that element's fallback.
+
+#### Runtime hooks
+
+| attribute | on | meaning |
+|---|---|---|
+| `data-consent="<id>"` | gated script, gated iframe or media element, embed wrapper | category that activates it |
+| `data-src` | gated script | script URL |
+| `data-type="module"` | gated script | activate as a module |
+| `data-consent-src` | gated iframe, `<embed>`, `<video>`, `<audio>`, their `<source>` / `<track>` | the `src` |
+| `data-consent-data` | gated `<object>` | the `data` URL |
+| `data-consent-poster` | gated `<video>` | the `poster` URL |
+| `data-consent-srcset` | `<source>` in a gated `<video>` / `<audio>` | the `srcset` |
+| `data-consent-embed` | placeholder wrapper | one two-click embed |
+| `data-consent-load` | button in a placeholder | load this one embed now |
+| `data-consent-open` | any element | open the settings dialog |
+| `data-consent-banner` | banner root | carries `data-consent-revision` and `data-consent-categories` (space-separated ids) |
+| `data-consent-notice` | notice root | carries `data-consent-revision` |
+| `data-consent-dialog` | the settings `<dialog>` | |
+| `data-consent-accept-all` / `data-consent-reject-all` | buttons in banner and dialog | grant all / only necessary |
+| `data-consent-save` | button in the dialog | store exactly the ticked categories |
+| `data-consent-category="<id>"` | checkbox in the dialog | one category |
+| `data-consent-dismiss` | "Got it" in the notice | store the notice as seen |
+| `data-consent-state="active"` | gated script / iframe / media element, set by the runtime | already activated (never twice) |
+| `data-consent-google` | the Consent Mode default `<script>` (head include) | category → signals map the runtime sends `update` from |
+
+#### BEM blocks
+
+`nera-consent` (the banner; `nera-consent--notice` for the notice), `nera-consent-dialog` (the settings dialog) and `nera-consent-embed` (the placeholder). All styling uses `--nera-consent-*` custom properties (see [Theming](#theming)). The elements, as the published views render them:
+
+- **`section.nera-consent`** (`views/banner.pug`, `data-consent-banner`, `aria-labelledby` → the title, rendered `hidden`): `h2.__title#nera-consent-title`, `p.__text` (`banner_text`, then `a.__link` → privacy page, left out without `privacy_url`), `div.__actions` with exactly three `button.__button` in fixed order: Accept all (`data-consent-accept-all`), Reject all (`data-consent-reject-all`), Settings (`data-consent-open`). No modifier on any of them.
+- **`section.nera-consent.nera-consent--notice`** (`views/notice.pug`, `data-consent-notice`, `aria-labelledby` → its text, rendered `hidden`): `p.__text#nera-consent-notice-text` (`notice_text` + `a.__link`), `div.__actions` with one `button.__button` (`data-consent-dismiss`).
+- **`dialog.nera-consent-dialog`** (`views/settings.pug`, `data-consent-dialog`, `aria-labelledby` → its title): one `form.__form[method=dialog]` holding `button.__close[type=submit]` (× with `aria-label`/`title` = `close`), `h2.__title#nera-consent-dialog-title`, `p.__text` (+ `a.__link`), then one `div.__category` per category: first `necessary` (its checkbox `checked disabled`, no `data-consent-category`, `span.__status` "(Always active)"), then each configured one: `label.__label` wrapping `input.__checkbox[type=checkbox][data-consent-category]` (never `checked` in the markup) and the label text, `p.__description` when there is one, and per service `div.__service` with `h3.__service-name`, `dl.__details` (provider, purpose), `p > a.__link` (the service's privacy link, when set) and `table.__table` (caption `cookies_heading`, columns name/duration/purpose; only when the service lists cookies). Last `div.__actions` with three `button.__button`: Accept all, Reject all, Save selection (`data-consent-save`).
+- **`div.nera-consent-embed`**: the placeholder under [Gated iframes](#gated-iframes) (`views/embed.pug` renders it too).
+
+`views/head.pug` emits no classes: only the [Google Consent Mode default](#google-consent-mode-default) script (when on) and the gated `<script>` elements of [Gated scripts](#gated-scripts), inline code raw with `</script` and `<!--` escaped (`<\/script`, `<\!--`) so it cannot end the element.
+
+### Theming
+
+Every color and size comes from a `--nera-consent-*` custom property with the default as its fallback, so you can set them anywhere, `:root` included, regardless of stylesheet order:
+
+```css
+:root {
+    --nera-consent-bg: var(--surface);
+    --nera-consent-fg: var(--ink);
+    --nera-consent-button-bg: var(--accent);
+    --nera-consent-button-fg: var(--on-accent);
+}
+```
+
+| Property | Default | Used for |
+| --- | --- | --- |
+| `--nera-consent-font` | `inherit` | font of banner, dialog and placeholder |
+| `--nera-consent-font-size` | `1rem` | font size |
+| `--nera-consent-bg` | `#fff` | banner and dialog background |
+| `--nera-consent-fg` | `#1f2937` | banner and dialog text |
+| `--nera-consent-border` | `#6b7280` | borders of banner, dialog, categories and placeholder |
+| `--nera-consent-radius` | `0.5rem` | corners of banner, dialog, categories and placeholder |
+| `--nera-consent-shadow` | `0 0.5rem 2rem rgb(0 0 0 / 0.2)` | banner shadow |
+| `--nera-consent-max-width` | `40rem` | banner width |
+| `--nera-consent-dialog-width` | `40rem` | dialog width |
+| `--nera-consent-z-index` | `1000` | banner stacking |
+| `--nera-consent-backdrop` | `rgb(0 0 0 / 0.5)` | dialog backdrop |
+| `--nera-consent-button-bg` | `#1f2937` | all buttons (and checkboxes) |
+| `--nera-consent-button-fg` | `#fff` | button text |
+| `--nera-consent-button-radius` | `0.375rem` | button corners |
+| `--nera-consent-link` | `#1d4ed8` | links in banner and dialog |
+| `--nera-consent-focus` | `#1d4ed8` | focus ring |
+| `--nera-consent-placeholder-bg` | `#f3f4f6` | placeholder background |
+| `--nera-consent-placeholder-fg` | `#1f2937` | placeholder text |
+| `--nera-consent-placeholder-link` | `#1d4ed8` | placeholder link |
+| `--nera-consent-banner-height` | `0` | set by the runtime while the banner shows, so the page can scroll clear of it — do not set it yourself |
+
+Every default text pair reaches a contrast of at least 4.5:1, focus ring and borders at least 3:1. Keep that when you change them. Accept all, Reject all and Settings share one set of button properties on purpose: there is no way to style one of them apart. For dark mode, redefine the properties in your own media query.
+
+## 📊 Generated Output
+
+- **Assets.** `getAssets` copies the runtime to `public/_nera/consent.js` and the stylesheet to `public/_nera/consent.css` on every build; they get `base_path` and asset hashing like any other asset.
+- **Pages.** Gated embeds in your Markdown are rewritten to the placeholder of [Gated iframes](#gated-iframes) and [Gated media](#gated-media); every other byte of a page stays as it was. Nothing is added to `meta`.
+- **Views.** The published views render the banner, the settings dialog, the notice and the gated scripts of the [Markup contract](#markup-contract), in the page's language.
+- **`app.consent`.** The data below, for your own views and your privacy page.
+
+### `app.consent`
 
 `getAppData` adds `app.consent` for your own views and your privacy page, keeping every other `app` key:
 
@@ -406,7 +475,7 @@ app.consent = {
     mode: 'banner',               // 'banner' with ≥ 1 category, else 'notice' ('none' with `notice: false`)
     revision: 1,
     storageKey: 'nera-consent',
-    languages: ['de', 'en'],      // app.lang, every meta.lang, every `texts` language, always `en`
+    languages: ['de', 'en'],      // app.lang, every meta.lang (trimmed), every `texts` language, always `en`
     locales: {
         de: {
             privacyUrl: '/datenschutz.html',   // base_path applied; null when unset
@@ -445,44 +514,6 @@ each category in consentLocale.categories
         p #{service.name} (#{service.provider}): #{service.purpose}
 ```
 
-## Theming
-
-Every color and size comes from a `--nera-consent-*` custom property with the default as its fallback, so you can set them anywhere, `:root` included, regardless of stylesheet order:
-
-```css
-:root {
-    --nera-consent-bg: var(--surface);
-    --nera-consent-fg: var(--ink);
-    --nera-consent-button-bg: var(--accent);
-    --nera-consent-button-fg: var(--on-accent);
-}
-```
-
-| Property | Default | Used for |
-| --- | --- | --- |
-| `--nera-consent-font` | `inherit` | font of banner, dialog and placeholder |
-| `--nera-consent-font-size` | `1rem` | font size |
-| `--nera-consent-bg` | `#fff` | banner and dialog background |
-| `--nera-consent-fg` | `#1f2937` | banner and dialog text |
-| `--nera-consent-border` | `#6b7280` | borders of banner, dialog, categories and placeholder |
-| `--nera-consent-radius` | `0.5rem` | corners of banner, dialog, categories and placeholder |
-| `--nera-consent-shadow` | `0 0.5rem 2rem rgb(0 0 0 / 0.2)` | banner shadow |
-| `--nera-consent-max-width` | `40rem` | banner width |
-| `--nera-consent-dialog-width` | `40rem` | dialog width |
-| `--nera-consent-z-index` | `1000` | banner stacking |
-| `--nera-consent-backdrop` | `rgb(0 0 0 / 0.5)` | dialog backdrop |
-| `--nera-consent-button-bg` | `#1f2937` | all buttons (and checkboxes) |
-| `--nera-consent-button-fg` | `#fff` | button text |
-| `--nera-consent-button-radius` | `0.375rem` | button corners |
-| `--nera-consent-link` | `#1d4ed8` | links in banner and dialog |
-| `--nera-consent-focus` | `#1d4ed8` | focus ring |
-| `--nera-consent-placeholder-bg` | `#f3f4f6` | placeholder background |
-| `--nera-consent-placeholder-fg` | `#1f2937` | placeholder text |
-| `--nera-consent-placeholder-link` | `#1d4ed8` | placeholder link |
-| `--nera-consent-banner-height` | `0` | set by the runtime while the banner shows, so the page can scroll clear of it — do not set it yourself |
-
-Every default text pair reaches a contrast of at least 4.5:1, focus ring and borders at least 3:1. Keep that when you change them. Accept all, Reject all and Settings share one set of button properties on purpose: there is no way to style one of them apart. For dark mode, redefine the properties in your own media query.
-
 ## Known limitations
 
 - **Withdrawing takes effect from the next page load.** A script that already ran cannot be unloaded; the narrower choice is stored at once.
@@ -491,21 +522,26 @@ Every default text pair reaches a contrast of at least 4.5:1, focus ring and bor
 - `<object>` URLs given only through `<param name="movie">` (or `src`, `url`, `code`) are not gated; give the `<object>` a `data` attribute.
 - A gated `<video>`, `<audio>` or `<embed>` written inline in a Markdown paragraph ends up inside `<p>`, and the browser splits that paragraph around the placeholder (extra spacing only). Put its opening tag alone on a line, after a blank line, so Markdown keeps it as a block.
 
-## Compatibility
+## 🧩 Compatibility
 
 - **`@nera-static/core` 4.13.0 or later** (the `getAssets` hook, which copies the runtime into `public/`). On an older core the build stops with a message naming the required version. With `notice: false` and no categories the check is skipped.
-- Node.js 20.19.0 or later (or 22.0.0 or later).
+- Node.js 22.12.0 or later, like `@nera-static/core`.
 - `@nera-static/validate`: `nera build --check` reports an embed or script that is still ungated (`privacy-third-party`); gated ones are not reported.
 
 ## 🧪 Development
 
 ```bash
+npm install
 npx vitest run
 npm run lint
 ```
 
-`npm test` runs the suite once, `npm run test:watch` in watch mode. The runtime tests run in happy-dom; the fixture tests build `test/site/` with the real `@nera-static/core` in a temp directory and check the output with `@nera-static/validate`.
+`npm run test:watch` runs Vitest in watch mode. `npm run lint` runs [`nera-stan`](https://www.npmjs.com/package/@nera-static/stan), the Nera style check. The runtime tests run in happy-dom; the fixture tests build `test/site/` with the real `@nera-static/core` in a temp directory and check the output with `@nera-static/validate`.
+
+## 🤝 Contributing
+
+See the [Nera contributing guide](https://github.com/seebaermichi/nera/blob/main/CONTRIBUTING.md) and the [style guide](https://nera.js.org/docs/style-guide/).
 
 ## 📦 License
 
-MIT
+MIT, see [LICENSE](LICENSE).

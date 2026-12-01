@@ -5,6 +5,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-01
+
+### Removed
+
+-   **BREAKING**: the `nera-consent-config` binary (`bin/publish-config.js`) and the `publish-config` script. `nera add consent` copies the default `config/consent.yaml` into a site that has none; to replace an existing one, copy `node_modules/@nera-static/plugin-consent/config/consent.yaml` by hand. `nera-consent`, which publishes the views, stays.
+-   **BREAKING**: the package entry exports only the hooks `getAppData`, `getMetaData` and `getAssets`; the internal `ASSET_FILES` list is no longer exported.
+
+### Changed
+
+-   Requires Node.js 22.12.0 or later (`engines` was `^20.19.0 || >=22.0.0`). This documents the real floor: `@nera-static/core`, which the plugin runs in, already requires it.
+-   The page language is trimmed: `lang: 'de '` counts as `de`, and a `lang` of spaces only as absent (then the site's `lang`, then `en`), in the placeholders `getMetaData` writes, in the keys of `app.consent.locales` and `app.consent.languages`, and in the lookups of the four views `banner`, `settings`, `notice` and `embed`. The rendered markup is unchanged for every page whose `lang` has no surrounding spaces. A copy of the views published by 1.x under `views/vendor/plugin-consent/` keeps the untrimmed lookup, so such a page would get the English texts there: re-publish the views (see Migration).
+-   The core version check now runs in `getAppData` (it ran in `getMetaData`), still only when the site shows a consent UI. Its message reads `plugin-consent: @nera-static/core <version> is too old; it needs >= 4.13.0 (the getAssets hook, which ships the consent runtime). Update with …`.
+-   A config value that is invalid and has no default to fall back to (such as `privacy_url: '  '`) warns `config/consent.yaml: invalid <key> <value>, ignoring it`; the warning said `using null` before. Every other warning keeps the `⚠️ plugin-consent:` prefix and its text.
+-   `consent.css` writes its fallbacks as `#fff` and `0` (was `#ffffff` and `0px`); the computed values are the same.
+-   Config, warnings, the core version check, value checks, HTML escaping, `base_path` handling, `srcset` parsing, text lookup per language and the page language come from `@nera-static/plugin-utils` (range `^1.10.0`, was `^1.6.1`). The markup contract, the views' markup and BEM classes, `app.consent`, the runtime's API and storage format and the asset paths are unchanged.
+-   README follows the Nera plugin outline: Usage, Template Publishing, Styling (with the markup contract and the theming table), Generated Output (with `app.consent`), Contributing. Every part of the markup contract is still documented there.
+
+### Fixed
+
+-   A key every JavaScript object inherits, such as `constructor:` or `toString:`, in `config/consent.yaml` warns as an unknown key and is ignored; it was accepted silently.
+-   A `srcset` in a gated `<video>` or `<audio>` is parsed as the HTML standard reads it: a comma inside a URL (`?t=1,2`) no longer splits it, and a comma with no whitespace before a second URL leaves one URL on the first host, as a browser reads it, instead of gating the element for the second.
+
+### Migration from v1.x
+
+Replace the config binary with `nera add` or a plain copy:
+
+```bash
+# before
+npx nera-consent-config            # or: npx nera-consent-config --force
+# after
+nera add consent                   # copies config/consent.yaml when the site has none
+cp node_modules/@nera-static/plugin-consent/config/consent.yaml config/   # overwrite, discarding your edits
+```
+
+Re-publish the views, so their language lookup matches `app.consent` (keep a copy of your edits first):
+
+```bash
+npx nera-consent --force
+```
+
+A site that imported `ASSET_FILES` from the package reads the asset paths from `getAssets()` instead.
+
 ## [1.1.0] - 2026-11-21
 
 ### Added
