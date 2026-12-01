@@ -120,7 +120,7 @@ describe('rewriteEmbeds', () => {
         expect(doc('[data-consent-open]').text()).toBe('Privacy settings')
         expect(doc('.nera-consent-embed__privacy').attr('href')).toBe('https://policies.google.com/privacy')
         expect(doc('.nera-consent-embed__text').html()).toBe(
-            'This content is provided by YouTube. Loading it connects to <strong>Google Ireland Limited, Dublin</strong>.'
+            'This content is provided by YouTube. Loading it connects to <strong>Google Ireland Limited, Dublin</strong>.',
         )
     })
 
@@ -242,7 +242,7 @@ describe('rewriteEmbeds — media (ROADMAP "Gated media")', () => {
             wrapperStart('media') +
             '<embed data-consent="media" type="video/mp4" data-consent-src="https://youtube.com/v.mp4" width="400" hidden>' +
             controls() +
-            '<p>b</p>'
+            '<p>b</p>',
         )
     })
 
@@ -251,7 +251,7 @@ describe('rewriteEmbeds — media (ROADMAP "Gated media")', () => {
         expect(out).toBe(
             wrapperStart('media') +
             '<object data-consent="media" data-consent-data="https://youtube.com/o" type="text/html" hidden><p>Fallback &amp; more</p></object>' +
-            controls()
+            controls(),
         )
     })
 
@@ -269,7 +269,7 @@ describe('rewriteEmbeds — media (ROADMAP "Gated media")', () => {
             '<source data-consent-src="/v.mp4" type="video/mp4">' +
             '<track data-consent-src="https://youtube.com/c.vtt" kind="captions" srclang="en">' +
             'Your browser cannot play it.</video>' +
-            controls()
+            controls(),
         )
     })
 
@@ -314,7 +314,7 @@ describe('rewriteEmbeds — media (ROADMAP "Gated media")', () => {
             '<p>x</p>' +
             wrapperStart('media') + '<video data-consent="media" data-consent-src="https://youtube.com/v" hidden>' +
             wrapperStart('media') + '<audio data-consent="media" data-consent-src="https://youtube.com/a" hidden>' +
-            'rest</audio>' + controls() + '</video>' + controls()
+            'rest</audio>' + controls() + '</video>' + controls(),
         )
         expect($(out)('video > [data-consent-embed] > audio')).toHaveLength(1)
     })
@@ -339,7 +339,10 @@ describe('rewriteEmbeds — media (ROADMAP "Gated media")', () => {
 
     it('throws on media loading from more than one category', () => {
         const html = '<video poster="https://google.com/p.jpg"><source src="https://youtube.com/v.mp4"></video>'
-        expect(() => rewriteEmbeds(html, context())).toThrow(/^a <video> loads from services of the categories analytics, media; one consent category cannot gate it — split it into one element per category$/)
+        expect(() => rewriteEmbeds(html, context())).toThrow(new RegExp(
+            '^a <video> loads from services of the categories analytics, media; ' +
+            'one consent category cannot gate it — split it into one element per category$',
+        ))
     })
 
     it('gates one element over two services of one category', () => {
@@ -408,7 +411,7 @@ describe('renderPlaceholder', () => {
             attributes: { SRC: 'x', title: 'T "q"', 'data-consent': 'other', SrcDoc: '<p>x</p>', loading: 'lazy', hidden: '' },
         })
         expect(html).toContain(
-            '<iframe data-consent="media" data-consent-src="https://youtube.com/x" title="T &quot;q&quot;" loading="lazy" hidden></iframe>'
+            '<iframe data-consent="media" data-consent-src="https://youtube.com/x" title="T &quot;q&quot;" loading="lazy" hidden></iframe>',
         )
     })
 
@@ -425,7 +428,7 @@ describe('renderPlaceholder', () => {
             doc('.nera-consent-embed__placeholder')
                 .children()
                 .map((_, el) => el.attribs.class)
-                .get()
+                .get(),
         ).toEqual([
             'nera-consent-embed__text',
             'nera-consent-embed__load',
@@ -464,10 +467,12 @@ describe('getMetaData', () => {
 
     it('warns with page and host when a gated iframe escapes the rewrite', () => {
         const app = { lang: 'en', consent }
-        const page = { content: '<select><iframe src="https://youtube.com/x"></iframe></select>', meta: { href: '/form.html' } }
+        const content = '<select><iframe src="https://youtube.com/x"></iframe></select>'
+        const page = { content, meta: { href: '/form.html' } }
         expect(getMetaData({ app, pagesData: [page] })[0]).toBe(page)
         expect(console.warn).toHaveBeenCalledTimes(1)
-        expect(console.warn.mock.calls[0][0]).toMatch(/^⚠️ plugin-consent: \/form\.html: an <iframe> from youtube\.com escaped the rewrite/)
+        expect(console.warn.mock.calls[0][0])
+            .toMatch(/^⚠️ plugin-consent: \/form\.html: an <iframe> from youtube\.com escaped the rewrite/)
     })
 
     it('names the page in media warnings, and offers the mixin for iframes only', () => {
@@ -478,16 +483,23 @@ describe('getMetaData', () => {
         getMetaData({ app, pagesData })
         const messages = console.warn.mock.calls.map(([message]) => message)
         expect(messages).toHaveLength(1)
-        expect(messages[0]).toMatch(/^⚠️ plugin-consent: \/a\.html: an <embed> from youtube\.com escaped the rewrite .* — move it out$/)
+        expect(messages[0]).toMatch(/^⚠️ plugin-consent: \/a\.html: an <embed> from youtube\.com escaped the rewrite /)
+        expect(messages[0]).toMatch(/ — move it out$/)
     })
 
     it('fails the build with the page on mixed-category media', () => {
         const app = { lang: 'en', consent }
         const pagesData = [
             { content: '<p>ok</p>', meta: { href: '/a.html' } },
-            { content: '<video poster="https://google.com/p"><source src="https://youtube.com/v"></video>', meta: { href: '/b.html' } },
+            {
+                content: '<video poster="https://google.com/p"><source src="https://youtube.com/v"></video>',
+                meta: { href: '/b.html' },
+            },
         ]
-        expect(() => getMetaData({ app, pagesData })).toThrow(/^plugin-consent: \/b\.html: a <video> loads from services of the categories analytics, media; one consent category cannot gate it/)
+        expect(() => getMetaData({ app, pagesData })).toThrow(new RegExp(
+            '^plugin-consent: /b\\.html: a <video> loads from services of the categories analytics, media; ' +
+            'one consent category cannot gate it',
+        ))
         expect(console.warn).not.toHaveBeenCalled()
     })
 

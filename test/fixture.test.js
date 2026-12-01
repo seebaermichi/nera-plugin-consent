@@ -1,8 +1,8 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { execFileSync } from 'child_process'
-import { fileURLToPath, pathToFileURL } from 'url'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { load } from 'cheerio'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import run from '@nera-static/core'
@@ -119,7 +119,7 @@ describe('the fixture site in banner mode', () => {
         const $ = load(read(root, 'index.html'))
         const inline = $('script[data-consent]:not([data-src])')
         expect(inline.text()).toContain(
-            'concat(\'<\\/script> & <\\!-- stays inside\')'
+            'concat(\'<\\/script> & <\\!-- stays inside\')',
         )
     })
 

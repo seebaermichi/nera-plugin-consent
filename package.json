@@ -3,16 +3,21 @@
     "version": "1.1.0",
     "description": "A plugin for Nera static site generator that adds a consent banner and settings dialog, and keeps scripts and embeds inert until the visitor agrees, all from config/consent.yaml.",
     "main": "index.js",
-    "scripts": {
-        "lint": "eslint .",
-        "test": "vitest",
-        "prepare": "husky",
-        "publish-config": "node ./bin/publish-config.js",
-        "publish-template": "node ./bin/publish-template.js"
-    },
     "type": "module",
     "exports": {
         ".": "./index.js"
+    },
+    "bin": {
+        "nera-consent": "bin/publish-template.js",
+        "nera-consent-config": "bin/publish-config.js"
+    },
+    "scripts": {
+        "publish-config": "node ./bin/publish-config.js",
+        "publish-template": "node ./bin/publish-template.js",
+        "lint": "nera-stan",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "prepare": "husky"
     },
     "files": [
         "assets",
@@ -46,28 +51,37 @@
     "publishConfig": {
         "access": "public"
     },
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.12.0"
+    },
     "peerDependencies": {
         "@nera-static/core": ">=4.13.0"
     },
-    "engines": {
-        "node": "^20.19.0 || >=22.0.0"
-    },
-    "sideEffects": false,
     "dependencies": {
-        "@nera-static/plugin-utils": "^1.6.1",
+        "@nera-static/plugin-utils": "^1.10.0",
         "cheerio": "^1.2.0"
     },
     "devDependencies": {
         "@nera-static/core": "^4.16.4",
+        "@nera-static/stan": "^1.2.0",
+        "@nera-static/test-utils": "^1.1.0",
         "@nera-static/validate": "^1.4.3",
-        "eslint": "^10.12.0",
         "happy-dom": "^21.0.3",
         "husky": "^9.1.7",
         "pug": "^3.0.4",
         "vitest": "^5.0.5"
     },
-    "bin": {
-        "nera-consent": "bin/publish-template.js",
-        "nera-consent-config": "bin/publish-config.js"
+    "nera-stan": {
+        "skip": {
+            "nera/test-helpers": "temporary while the stage-3 migration runs: Step 2 moves the tests onto @nera-static/test-utils and removes this entry",
+            "nera/test-no-chdir": "temporary while the stage-3 migration runs: Step 2 moves the tests onto @nera-static/test-utils and removes this entry",
+            "nera/test-no-cwd-path": "temporary while the stage-3 migration runs: Step 2 moves the tests onto @nera-static/test-utils and removes this entry",
+            "nera/no-local-helper": "temporary while the stage-3 migration runs: Steps 3–4 replace the local copies with @nera-static/plugin-utils and remove this entry",
+            "nera/shared-logger": "temporary while the stage-3 migration runs: Steps 3–4 replace the local copies with @nera-static/plugin-utils and remove this entry",
+            "nera/no-copied-from": "temporary while the stage-3 migration runs: Steps 3–4 replace the local copies with @nera-static/plugin-utils and remove this entry",
+            "structure/plugin-tree": "temporary while the stage-3 migration runs: Step 3 moves ASSET_FILES out of the entry and Step 6 drops the nera-consent-config bin; the later of the two removes this entry",
+            "structure/readme-outline": "temporary while the stage-3 migration runs: Step 6 rewrites the README to the outline and removes this entry"
+        }
     }
 }

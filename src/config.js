@@ -1,4 +1,4 @@
-import path from 'path'
+import path from 'node:path'
 import { getConfig } from '@nera-static/plugin-utils'
 import { TEXT_KEYS } from './texts.js'
 import { warn } from './warn.js'
@@ -167,7 +167,7 @@ function readService(raw, where) {
     readKeys(
         raw,
         ['name', 'provider', 'purpose', 'privacy_url', 'cookies', 'hosts', 'scripts'],
-        where
+        where,
     )
 
     return {
@@ -198,7 +198,7 @@ function readCategories(raw) {
         const { id } = entry
         if (id === RESERVED_CATEGORY) {
             warn(
-                `${FILE}: dropping category "${RESERVED_CATEGORY}", it is implicit and always on`
+                `${FILE}: dropping category "${RESERVED_CATEGORY}", it is implicit and always on`,
             )
             return
         }
@@ -273,7 +273,7 @@ function readGoogleSignals(raw, where) {
         if (!GOOGLE_SIGNALS.includes(signal)) {
             warn(
                 `${FILE}: ignoring unknown Consent Mode signal ${show(signal)} in ${where},` +
-                    ` expected one of ${GOOGLE_SIGNALS.join(', ')}`
+                    ` expected one of ${GOOGLE_SIGNALS.join(', ')}`,
             )
         } else if (!signals.includes(signal)) {
             signals.push(signal)

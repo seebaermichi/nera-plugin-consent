@@ -1,5 +1,5 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The default colours are the fallbacks of the `--nera-consent-*` properties
@@ -19,8 +19,15 @@ function fallbacks(css) {
     return found
 }
 
+/** `#rgb` written out as `#rrggbb`; anything else unchanged. */
+function longHex(value) {
+    return /^#[0-9a-f]{3}$/i.test(value) ? `#${[...value.slice(1)].map((digit) => digit + digit).join('')}` : value
+}
+
+// The stylesheet writes short hex where it can (`#fff`); the contrast check
+// works on `#rrggbb`.
 const DEFAULTS = Object.fromEntries(
-    Object.entries(fallbacks(CSS)).map(([name, values]) => [name, [...values][0]])
+    Object.entries(fallbacks(CSS)).map(([name, values]) => [name, longHex([...values][0])]),
 )
 
 function luminance(hex) {
@@ -74,8 +81,12 @@ describe('assets/consent.css', () => {
     })
 
     it('turns the reserved height into body padding and scroll padding (WCAG 2.4.11)', () => {
-        expect(CSS).toMatch(/html\[data-consent-reserve\] \{\s*scroll-padding-bottom: var\(--nera-consent-banner-height, 0px\);/)
-        expect(CSS).toMatch(/html\[data-consent-reserve\] body \{\s*padding-bottom: var\(--nera-consent-banner-height, 0px\);/)
+        expect(CSS).toMatch(
+            /html\[data-consent-reserve\] \{\s*scroll-padding-bottom: var\(--nera-consent-banner-height, 0\);/,
+        )
+        expect(CSS).toMatch(
+            /html\[data-consent-reserve\] body \{\s*padding-bottom: var\(--nera-consent-banner-height, 0\);/,
+        )
     })
 
     it('lets the hidden attribute win over author display rules', () => {

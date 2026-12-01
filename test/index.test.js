@@ -1,4 +1,4 @@
-import fs from 'fs'
+import fs from 'node:fs'
 import { describe, it, expect, vi } from 'vitest'
 import * as plugin from '../index.js'
 

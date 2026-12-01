@@ -358,7 +358,9 @@
         ['[data-consent-load]', (control) => {
             // D3: this one embed, for this page view; nothing is stored.
             const wrapper = control.closest('[data-consent-embed]')
-            if (wrapper) gatedEmbeds(wrapper).filter((element) => element.parentElement === wrapper).forEach(activateEmbed)
+            if (wrapper) {
+                gatedEmbeds(wrapper).filter((element) => element.parentElement === wrapper).forEach(activateEmbed)
+            }
         }],
     ]
 

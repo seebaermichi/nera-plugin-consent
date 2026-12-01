@@ -1,7 +1,7 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { load } from 'cheerio'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import run from '@nera-static/core'
@@ -54,7 +54,7 @@ function makeSite(root, { appYaml = 'name: Demo\nlang: en\n' } = {}) {
     write(path.join(root, 'views', 'layout.pug'), 'doctype html\nhtml\n  body\n    main!= content')
     write(
         path.join(root, 'plugins', 'consent', 'index.js'),
-        `export * from '${pathToFileURL(pluginEntry).href}'\n`
+        `export * from '${pathToFileURL(pluginEntry).href}'\n`,
     )
     write(path.join(root, 'pages', 'video.md'), VIDEO)
     write(path.join(root, 'pages', 'plain.md'), '---\ntitle: Plain\nlayout: layout.pug\n---\nNo embeds.\n')

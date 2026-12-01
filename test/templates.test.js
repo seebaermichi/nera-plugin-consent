@@ -1,4 +1,4 @@
-import path from 'path'
+import path from 'node:path'
 import pug from 'pug'
 import { load } from 'cheerio'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -231,7 +231,7 @@ describe('head.pug', () => {
     it('writes inline code raw, with only </script and <!-- escaped', () => {
         const html = render('include /head')
         expect(html).toContain(
-            '<script type="text/plain" data-consent="analytics">var a = "<\\/script><\\!-- & <\\/SCRIPT>"; if (1 < 2 && 3 > 2) {}</script>'
+            '<script type="text/plain" data-consent="analytics">var a = "<\\/script><\\!-- & <\\/SCRIPT>"; if (1 < 2 && 3 > 2) {}</script>',
         )
         expect(html).toContain('<script type="text/plain" data-consent="analytics" data-src="/js/stats.js" async></script>')
     })
@@ -334,7 +334,7 @@ describe('embed.pug (D2)', () => {
         expect(html).toBe(expected(embed, { app }))
         expect(html).toContain(
             '<button class="nera-consent-embed__load" type="button" data-consent-load>' +
-            'Load Vimeo&#39;s &lt;player&gt; &lt;now&gt; — connects to Vimeo &amp; Co</button>'
+            'Load Vimeo&#39;s &lt;player&gt; &lt;now&gt; — connects to Vimeo &amp; Co</button>',
         )
     })
 

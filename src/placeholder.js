@@ -113,7 +113,8 @@ export function renderControls({ service, texts }) {
     const text = fillIn(texts.placeholder_text, names, (escaped) => `<strong>${escaped}</strong>`)
     const load = fillIn(texts.placeholder_load, names)
     const privacy = service.privacyUrl
-        ? `<a class="nera-consent-embed__privacy" href="${escapeHtml(service.privacyUrl)}" rel="noopener">${escapeHtml(texts.service_privacy)}</a>`
+        ? `<a class="nera-consent-embed__privacy" href="${escapeHtml(service.privacyUrl)}" rel="noopener">` +
+            `${escapeHtml(texts.service_privacy)}</a>`
         : ''
 
     return (
@@ -121,7 +122,8 @@ export function renderControls({ service, texts }) {
         `<p class="nera-consent-embed__text">${text}</p>` +
         `<button class="nera-consent-embed__load" type="button" data-consent-load>${load}</button>` +
         privacy +
-        `<button class="nera-consent-embed__settings" type="button" data-consent-open>${escapeHtml(texts.placeholder_settings)}</button>` +
+        '<button class="nera-consent-embed__settings" type="button" data-consent-open>' +
+        `${escapeHtml(texts.placeholder_settings)}</button>` +
         '</div>'
     )
 }

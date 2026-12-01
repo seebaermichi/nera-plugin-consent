@@ -1,4 +1,5 @@
 /*! @nera-static/plugin-consent styles — https://github.com/seebaermichi/nera-plugin-consent */
+
 /*
  * Every value comes from a `--nera-consent-*` custom property with the default
  * as its fallback, so a site sets the properties anywhere (`:root` is enough)
@@ -37,11 +38,11 @@
  * height of the space it covers, so the page can scroll its last content and
  * any focused element clear of it (WCAG 2.4.11). */
 html[data-consent-reserve] {
-    scroll-padding-bottom: var(--nera-consent-banner-height, 0px);
+    scroll-padding-bottom: var(--nera-consent-banner-height, 0);
 }
 
 html[data-consent-reserve] body {
-    padding-bottom: var(--nera-consent-banner-height, 0px);
+    padding-bottom: var(--nera-consent-banner-height, 0);
 }
 
 .nera-consent {
@@ -57,7 +58,7 @@ html[data-consent-reserve] body {
     padding: 1.25rem;
     border: 1px solid var(--nera-consent-border, #6b7280);
     border-radius: var(--nera-consent-radius, 0.5rem);
-    background: var(--nera-consent-bg, #ffffff);
+    background: var(--nera-consent-bg, #fff);
     color: var(--nera-consent-fg, #1f2937);
     box-shadow: var(--nera-consent-shadow, 0 0.5rem 2rem rgb(0 0 0 / 0.2));
 }
@@ -88,7 +89,7 @@ html[data-consent-reserve] body {
     border: 2px solid var(--nera-consent-button-bg, #1f2937);
     border-radius: var(--nera-consent-button-radius, 0.375rem);
     background: var(--nera-consent-button-bg, #1f2937);
-    color: var(--nera-consent-button-fg, #ffffff);
+    color: var(--nera-consent-button-fg, #fff);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -119,7 +120,7 @@ html[data-consent-reserve] body {
     padding: 1.25rem;
     border: 1px solid var(--nera-consent-border, #6b7280);
     border-radius: var(--nera-consent-radius, 0.5rem);
-    background: var(--nera-consent-bg, #ffffff);
+    background: var(--nera-consent-bg, #fff);
     color: var(--nera-consent-fg, #1f2937);
 }
 
@@ -263,7 +264,7 @@ html[data-consent-reserve] body {
 
 .nera-consent-embed__load {
     background: var(--nera-consent-button-bg, #1f2937);
-    color: var(--nera-consent-button-fg, #ffffff);
+    color: var(--nera-consent-button-fg, #fff);
 }
 
 .nera-consent-embed__settings {

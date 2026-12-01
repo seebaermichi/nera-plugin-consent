@@ -1,6 +1,6 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { assertCoreVersion, coreVersion, satisfies } from '../src/guard.js'
 
@@ -17,7 +17,7 @@ describe('core version guard', () => {
 
     it('throws below 4.13.0 and names the way out', () => {
         expect(() => assertCoreVersion('4.12.0')).toThrow(
-            /plugin-consent: @nera-static\/core 4\.12\.0 is too old.*>= 4\.13\.0.*npm update/
+            /plugin-consent: @nera-static\/core 4\.12\.0 is too old.*>= 4\.13\.0.*npm update/,
         )
     })
 

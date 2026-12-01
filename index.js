@@ -2,8 +2,8 @@
 // the shapes core expects (getAppData → plain object, getMetaData → array,
 // getAssets → [{ from, to }]) and stay synchronous.
 
-import path from 'path'
-import { fileURLToPath } from 'url'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { buildAppConsent } from './src/app-consent.js'
 import { loadConfig } from './src/config.js'
 import { assertCoreVersion, coreVersion } from './src/guard.js'
@@ -24,7 +24,7 @@ export const ASSET_FILES = [
  * @param {{ app: object, pagesData?: object[] }} data
  * @returns {object}
  */
-export function getAppData({ app, pagesData }) {
+export function getAppData({ app = {}, pagesData = [] } = {}) {
     const config = loadConfig({ app })
     return { ...app, consent: buildAppConsent(config, { app, pagesData }) }
 }
@@ -43,7 +43,7 @@ const pageName = (page) => page.meta?.href || 'a page'
  * @param {{ app: object, pagesData: object[] }} data
  * @returns {object[]}
  */
-export function getMetaData({ app, pagesData }) {
+export function getMetaData({ app = {}, pagesData = [] } = {}) {
     // Core threads getAppData's result in; the fallback serves a caller that
     // skips it.
     const consent = app.consent || buildAppConsent(loadConfig({ app }), { app, pagesData })
@@ -61,7 +61,10 @@ export function getMetaData({ app, pagesData }) {
         }
         for (const { tag, host } of findLiveGatedEmbeds(content, consent.hosts)) {
             const mixin = tag === 'iframe' ? ', or place it with the +consent-embed mixin' : ''
-            onWarning(`an <${tag}> from ${host} escaped the rewrite and may load before consent (inside <select>, or other markup the HTML parser reads differently) — move it out${mixin}`)
+            onWarning(
+                `an <${tag}> from ${host} escaped the rewrite and may load before consent ` +
+                `(inside <select>, or other markup the HTML parser reads differently) — move it out${mixin}`,
+            )
         }
         return content === page.content ? page : { ...page, content }
     })

@@ -1,5 +1,5 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The README is the public spec. These tests keep it from drifting from the
@@ -16,7 +16,7 @@ function section(markdown, heading) {
     const start = lines.indexOf(heading)
     if (start === -1) throw new Error(`heading not found: ${heading}`)
     const end = lines.findIndex(
-        (line, index) => index > start && /^#+ /.test(line) && line.match(/^#+/)[0].length <= level
+        (line, index) => index > start && /^#+ /.test(line) && line.match(/^#+/)[0].length <= level,
     )
     return lines.slice(start + 1, end === -1 ? undefined : end).join('\n')
 }
@@ -32,9 +32,8 @@ function cssDefaults(css) {
 
 describe('README theming table', () => {
     const theming = section(README, '## Theming')
-    const rows = Object.fromEntries(
-        [...theming.matchAll(/^\| `--nera-consent-([a-z-]+)` \| `([^`]+)` \|/gm)].map(([, name, value]) => [name, value])
-    )
+    const matches = theming.matchAll(/^\| `--nera-consent-([a-z-]+)` \| `([^`]+)` \|/gm)
+    const rows = Object.fromEntries([...matches].map(([, name, value]) => [name, value]))
     const defaults = cssDefaults(CSS)
 
     it('finds the properties at all', () => {
@@ -51,7 +50,11 @@ describe('README theming table', () => {
 })
 
 describe('no compliance claim', () => {
-    const CLAIM = /(dsgvo|gdpr|ttdsg|tdddg|eprivacy)[- ]?(konform|compliant)|rechtssicher|abmahnsicher|fully compliant|guarantees? compliance/i
+    const CLAIM = new RegExp(
+        '(dsgvo|gdpr|ttdsg|tdddg|eprivacy)[- ]?(konform|compliant)' +
+        '|rechtssicher|abmahnsicher|fully compliant|guarantees? compliance',
+        'i',
+    )
     const shipped = ['README.md', 'CHANGELOG.md', 'config/consent.yaml', 'src/texts.js']
 
     it.each(shipped)('%s claims no compliance', (file) => {

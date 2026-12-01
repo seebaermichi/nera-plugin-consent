@@ -462,7 +462,7 @@ Every color and size comes from a `--nera-consent-*` custom property with the de
 | --- | --- | --- |
 | `--nera-consent-font` | `inherit` | font of banner, dialog and placeholder |
 | `--nera-consent-font-size` | `1rem` | font size |
-| `--nera-consent-bg` | `#ffffff` | banner and dialog background |
+| `--nera-consent-bg` | `#fff` | banner and dialog background |
 | `--nera-consent-fg` | `#1f2937` | banner and dialog text |
 | `--nera-consent-border` | `#6b7280` | borders of banner, dialog, categories and placeholder |
 | `--nera-consent-radius` | `0.5rem` | corners of banner, dialog, categories and placeholder |
@@ -472,14 +472,14 @@ Every color and size comes from a `--nera-consent-*` custom property with the de
 | `--nera-consent-z-index` | `1000` | banner stacking |
 | `--nera-consent-backdrop` | `rgb(0 0 0 / 0.5)` | dialog backdrop |
 | `--nera-consent-button-bg` | `#1f2937` | all buttons (and checkboxes) |
-| `--nera-consent-button-fg` | `#ffffff` | button text |
+| `--nera-consent-button-fg` | `#fff` | button text |
 | `--nera-consent-button-radius` | `0.375rem` | button corners |
 | `--nera-consent-link` | `#1d4ed8` | links in banner and dialog |
 | `--nera-consent-focus` | `#1d4ed8` | focus ring |
 | `--nera-consent-placeholder-bg` | `#f3f4f6` | placeholder background |
 | `--nera-consent-placeholder-fg` | `#1f2937` | placeholder text |
 | `--nera-consent-placeholder-link` | `#1d4ed8` | placeholder link |
-| `--nera-consent-banner-height` | `0px` | set by the runtime while the banner shows, so the page can scroll clear of it — do not set it yourself |
+| `--nera-consent-banner-height` | `0` | set by the runtime while the banner shows, so the page can scroll clear of it — do not set it yourself |
 
 Every default text pair reaches a contrast of at least 4.5:1, focus ring and borders at least 3:1. Keep that when you change them. Accept all, Reject all and Settings share one set of button properties on purpose: there is no way to style one of them apart. For dark mode, redefine the properties in your own media query.
 

@@ -84,7 +84,7 @@ function buildGoogle(google) {
         if (mapped.has(signal)) defaults[signal] = 'denied'
     }
     const signals = Object.fromEntries(
-        Object.entries(google.signals).map(([category, list]) => [category, [...list]])
+        Object.entries(google.signals).map(([category, list]) => [category, [...list]]),
     )
     return { signals, defaults }
 }

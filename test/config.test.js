@@ -1,6 +1,6 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaults, loadConfig, normalizeConfig } from '../src/config.js'
 import { buildAppConsent, withBasePath } from '../src/app-consent.js'
@@ -107,7 +107,7 @@ describe('normalizeConfig', () => {
             expect(config.categories[0]).not.toHaveProperty(key)
             expect(Object.keys(config.categories[0])).toEqual(['id', 'label', 'description', 'services'])
             expect(warnings().join('\n')).toMatch(new RegExp(`unknown key categories\\[0\\]\\."${key}"`))
-        }
+        },
     )
 
     it.each([
@@ -215,7 +215,7 @@ describe('google_consent_mode', () => {
                 ...(value === undefined ? {} : { google_consent_mode: value }),
                 categories: (ids || ['analytics', 'marketing']).map((id) => sites[id]),
             }),
-            { app: { lang: 'en' }, pagesData: [] }
+            { app: { lang: 'en' }, pagesData: [] },
         ).google
 
     it('is off by default: no app.consent.google', () => {
@@ -275,7 +275,9 @@ describe('google_consent_mode', () => {
         expect(all).toMatch(/ignoring google_consent_mode\.signals\.ghost, there is no category "ghost"/)
         expect(all).toMatch(/unknown Consent Mode signal "analytics" in google_consent_mode\.signals\.analytics/)
         expect(all).toMatch(/unknown Consent Mode signal 42/)
-        expect(all).toMatch(/ignoring analytics_storage in google_consent_mode\.signals\.marketing, an earlier category maps it/)
+        expect(all).toMatch(
+            /ignoring analytics_storage in google_consent_mode\.signals\.marketing, an earlier category maps it/,
+        )
         expect(warnings()).toHaveLength(6)
     })
 
@@ -363,7 +365,7 @@ describe('buildAppConsent', () => {
         const consent = build(
             { privacy_url: '/p.html', texts: { fr: { accept_all: 'Tout accepter' } } },
             { lang: 'de' },
-            [{ meta: { lang: 'es' } }, { meta: {} }, { meta: { lang: 'de' } }]
+            [{ meta: { lang: 'es' } }, { meta: {} }, { meta: { lang: 'de' } }],
         )
         expect(consent.languages).toEqual(['de', 'en', 'es', 'fr'])
         expect(Object.keys(consent.locales)).toEqual(['de', 'en', 'es', 'fr'])
@@ -378,7 +380,7 @@ describe('buildAppConsent', () => {
                     { id: 'video-x', label: { de: 'Videos' }, services: [youtube] },
                 ],
             },
-            { lang: 'de' }
+            { lang: 'de' },
         )
         const de = consent.locales.de
         expect(de.privacyUrl).toBe('/datenschutz.html')
@@ -408,7 +410,7 @@ describe('buildAppConsent', () => {
                     },
                 ],
             },
-            { lang: 'en', basePath: '/sub' }
+            { lang: 'en', basePath: '/sub' },
         )
         expect(consent.locales.en.privacyUrl).toBe('/sub/privacy.html')
         expect(consent.locales.en.categories[0].services[0].privacyUrl).toBe('/sub/terms.html')

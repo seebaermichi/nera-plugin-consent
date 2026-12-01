@@ -1,5 +1,5 @@
-import { createRequire } from 'module'
-import path from 'path'
+import { createRequire } from 'node:module'
+import path from 'node:path'
 
 // Issue decision 4. The runtime (`consent.js`, `consent.css`) reaches
 // `public/_nera/` only through `getAssets`, which core calls from 4.13.0 on.
@@ -63,6 +63,6 @@ export function assertCoreVersion(version) {
     throw new Error(
         `plugin-consent: @nera-static/core ${version} is too old; the consent ` +
             `runtime needs >= ${REQUIRED_CORE} (the getAssets hook). ` +
-            'Update with `npm update @nera-static/nera` (or `@nera-static/core`).'
+            'Update with `npm update @nera-static/nera` (or `@nera-static/core`).',
     )
 }

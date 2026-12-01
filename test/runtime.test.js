@@ -1,5 +1,5 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import pug from 'pug'
 import { Window } from 'happy-dom'
 import { afterEach, describe, expect, it } from 'vitest'

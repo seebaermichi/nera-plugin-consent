@@ -125,7 +125,7 @@ describe('texts in app.consent', () => {
             {
                 app: { lang: 'de', translations: { en: { 'consent.settings': 'Options' } } },
                 pagesData: [],
-            }
+            },
         )
         expect(consent.locales.de.texts.reject_all).toBe('Alle ablehnen')
         expect(consent.locales.en.texts.settings).toBe('Options')
