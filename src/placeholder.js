@@ -1,13 +1,13 @@
-import { withBasePath } from './app-consent.js'
+import { escapeHtml } from '@nera-static/plugin-utils/html'
+import { withBasePath } from '@nera-static/plugin-utils/urls'
 
-// D2 — the definition of the two-click placeholder markup (ROADMAP "Gated
-// iframes and the placeholder"). The iframe rewrite (`getMetaData`) calls it;
-// the Pug embed mixin (`views/embed.pug`) cannot import it and mirrors it
-// instead, held byte-identical by `test/templates.test.js` — change both.
-// The iframe is inert as rendered: no `src`, only `data-consent-src`. Gated
-// `<embed>`, `<object>`, `<video>` and `<audio>` (rewrite only, ROADMAP
-// "Gated media") share the wrapper and the controls; `inertStartTag` makes
-// their loading attributes inert.
+// The definition of the two-click placeholder markup (README "Markup
+// contract"). The iframe rewrite (`getMetaData`) calls it; the Pug embed
+// mixin (`views/embed.pug`) cannot import it and mirrors it instead, held
+// byte-identical by `test/templates.test.js` — change both. The iframe is
+// inert as rendered: no `src`, only `data-consent-src`. Gated `<embed>`,
+// `<object>`, `<video>` and `<audio>` (rewrite only) share the wrapper and
+// the controls; `inertStartTag` makes their loading attributes inert.
 
 /**
  * The attributes through which each gated element (and a gated media
@@ -33,13 +33,6 @@ const inertName = (name) => `data-consent-${name}`
 // load third-party content) and would win over the `src` set on activation.
 const OWN_ATTRIBUTES = new Set(['src', 'srcdoc', 'data-consent', 'data-consent-src', 'hidden'])
 
-const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }
-
-/** Escape text for an HTML text node or a double-quoted attribute value. */
-export function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (char) => ESCAPES[char])
-}
-
 const attribute = (name, value) =>
     value === '' ? ` ${name}` : ` ${name}="${escapeHtml(value)}"`
 
@@ -64,7 +57,7 @@ function fillIn(template, { service, provider }, wrapProvider = (escaped) => esc
  *
  * @param {object} embed
  * @param {string} embed.category category id that activates it
- * @param {string} embed.src the iframe URL (root-absolute gets `basePath`, D8)
+ * @param {string} embed.src the iframe URL (root-absolute gets `basePath`)
  * @param {{ name: string, provider: string, privacyUrl: string|null }} embed.service
  *     the service as in `app.consent.locales[lang].categories[].services[]`
  * @param {Record<string, string>} embed.texts the page language's texts
@@ -101,7 +94,7 @@ export const wrapperStart = (category) =>
 
 /**
  * The placeholder's visible part, `div.nera-consent-embed__placeholder`, in
- * the element list the ROADMAP fixes.
+ * the element list the markup contract fixes.
  *
  * @param {object} placeholder
  * @param {{ name: string, provider: string, privacyUrl: string|null }} placeholder.service

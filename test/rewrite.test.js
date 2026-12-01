@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { $ } from '@nera-static/test-utils'
 import { buildAppConsent } from '../src/app-consent.js'
 import { normalizeConfig } from '../src/config.js'
-import { escapeHtml, inertStartTag, renderControls, renderPlaceholder, wrapperStart } from '../src/placeholder.js'
+import { inertStartTag, renderControls, renderPlaceholder, wrapperStart } from '../src/placeholder.js'
 import { findLiveGatedEmbeds, hasEmbed, matchHost, rewriteEmbeds, srcHost } from '../src/rewrite.js'
 import { getMetaData } from '../index.js'
 
@@ -289,6 +289,15 @@ describe('rewriteEmbeds — media (ROADMAP "Gated media")', () => {
         expect($(audio)('source').attr('data-consent-srcset')).toBe('https://example.org/a.mp3 1x, https://youtube.com/b.mp3 2x')
     })
 
+    it('reads srcset candidates as a browser does: a comma inside a URL does not split it', () => {
+        const gated = '<audio><source srcset="https://youtube.com/a.mp3?t=1,2 1x, https://example.org/b.mp3 2x"></audio>'
+        expect(rewriteEmbeds(gated, context())).not.toMatch(LIVE)
+        // One URL on example.org (no whitespace before the second scheme): a
+        // browser never requests youtube.com for it.
+        const own = '<audio><source srcset="https://example.org/a.mp3?u=1,https://youtube.com/b.mp3 1x"></audio>'
+        expect(rewriteEmbeds(own, context())).toBe(own)
+    })
+
     it('leaves own-host and ungated media byte-identical', () => {
         const html =
             '<video src="/v.mp4" poster="/p.jpg"><source src="https://example.org/x.mp4"><track src="c.vtt"></video>' +
@@ -435,10 +444,6 @@ describe('renderPlaceholder', () => {
             'nera-consent-embed__settings',
         ])
         expect(doc('.nera-consent-embed__privacy').attr('rel')).toBe('noopener')
-    })
-
-    it('escapes every special character', () => {
-        expect(escapeHtml('<a href="x">\'&\'</a>')).toBe('&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;')
     })
 })
 

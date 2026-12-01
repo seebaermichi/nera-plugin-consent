@@ -1,3 +1,4 @@
+import { srcsetUrls } from '@nera-static/plugin-utils/urls'
 import { load } from 'cheerio'
 import {
     LOADING_ATTRIBUTES,
@@ -7,13 +8,13 @@ import {
     wrapperStart,
 } from './placeholder.js'
 
-// Issue decision 3 / slice 2, widened to media in step 8. Every iframe,
-// `<embed>`, `<object>`, `<video>` and `<audio>` in a page's rendered
-// `content` that loads from one of a service's `hosts` becomes the D2
-// placeholder, its loading attributes inert (ROADMAP "Gated media"). The
-// rewrite splices the original string at the parser's source offsets, so
-// everything that is not a matched element stays byte-identical — cheerio
-// never re-serialises the page.
+// Every iframe, `<embed>`, `<object>`, `<video>` and `<audio>` in a page's
+// rendered `content` that loads from one of a service's `hosts` becomes the
+// two-click placeholder, its loading attributes inert. The rewrite splices
+// the original string at the parser's source offsets, so everything that is
+// not a matched element stays byte-identical — cheerio never re-serialises
+// the page. `srcset` candidates are read by the HTML standard's rule
+// (`srcsetUrls`), so a comma inside a URL does not split it, as in a browser.
 //
 // This is the legal floor's "nothing gated loads before consent": a gated
 // element that slips through loads third-party content before consent. So
@@ -93,13 +94,6 @@ function findService(locale, { category, service }) {
         .find((c) => c.id === category)
         .services.find((s) => s.name === service)
 }
-
-/** The URLs of a `srcset`: the first token of every comma-separated candidate. */
-const srcsetUrls = (value) =>
-    value
-        .split(',')
-        .map((candidate) => candidate.trim().split(/\s+/)[0])
-        .filter(Boolean)
 
 /** Every URL `element` itself loads through a loading attribute, in attribute order. */
 function loadingUrls(element) {
@@ -192,8 +186,8 @@ function gateElement(element, content, { category, service, texts }) {
 /**
  * Rewrite the gated elements of one page. A gated URL is third-party by
  * definition, so it never gets `base_path`: a value like `/\host/x` reaches
- * `host` in a browser, and a prefix would break it (D8 serves hand-written
- * root-absolute sources in the Pug mixin only).
+ * `host` in a browser, and a prefix would break it (`base_path` applies to
+ * hand-written root-absolute sources in the Pug mixin only).
  *
  * An element loading from services of more than one category (a `<video>`
  * whose poster and source sit on differently categorised hosts) throws: one

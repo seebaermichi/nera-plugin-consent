@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { localize } from '@nera-static/plugin-utils/lang'
 import {
     BUILTIN_CATEGORIES,
     BUILTIN_TEXTS,
+    LOCALIZE_OPTIONS,
     TEXT_KEYS,
     builtinCategory,
-    localize,
     resolveTexts,
 } from '../src/texts.js'
 import { buildAppConsent } from '../src/app-consent.js'
@@ -101,20 +102,27 @@ describe('resolveTexts', () => {
     })
 })
 
-describe('localize', () => {
+describe('localize with LOCALIZE_OPTIONS', () => {
+    const resolve = (value, lang) => localize(value, lang, LOCALIZE_OPTIONS)
+
     it('returns a string as it is', () => {
-        expect(localize('Videos', 'de')).toBe('Videos')
+        expect(resolve('Videos', 'de')).toBe('Videos')
     })
 
     it('picks the language, then en, then the first value', () => {
-        expect(localize({ de: 'Zweck', en: 'Purpose' }, 'de')).toBe('Zweck')
-        expect(localize({ de: 'Zweck', en: 'Purpose' }, 'fr')).toBe('Purpose')
-        expect(localize({ es: 'Propósito', de: 'Zweck' }, 'fr')).toBe('Propósito')
+        expect(resolve({ de: 'Zweck', en: 'Purpose' }, 'de')).toBe('Zweck')
+        expect(resolve({ de: 'Zweck', en: 'Purpose' }, 'fr')).toBe('Purpose')
+        expect(resolve({ es: 'Propósito', de: 'Zweck' }, 'fr')).toBe('Propósito')
     })
 
     it('returns null for an absent value', () => {
-        expect(localize(undefined, 'en')).toBe(null)
-        expect(localize(null, 'en')).toBe(null)
+        expect(resolve(undefined, 'en')).toBe(null)
+        expect(resolve(null, 'en')).toBe(null)
+    })
+
+    it('skips inherited keys and blank entries', () => {
+        expect(resolve({ en: 'Purpose' }, 'constructor')).toBe('Purpose')
+        expect(resolve({ de: ' ', en: 'Purpose' }, 'de')).toBe('Purpose')
     })
 })
 

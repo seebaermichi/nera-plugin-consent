@@ -1,8 +1,9 @@
+import { isPlainObject, isText } from '@nera-static/plugin-utils/values'
 import { log } from './log.js'
 
-// Built-in texts (ROADMAP "Texts"). They are defaults, not legal advice: a
-// site owner reviews them like any other text on the site. `{service}` and
-// `{provider}` in the placeholder texts are filled in per embed.
+// Built-in texts. They are defaults, not legal advice: a site owner reviews
+// them like any other text on the site. `{service}` and `{provider}` in the
+// placeholder texts are filled in per embed.
 
 export const FALLBACK_LANG = 'en'
 
@@ -114,28 +115,12 @@ export const BUILTIN_CATEGORIES = {
     },
 }
 
-const isPlainObject = (value) =>
-    value !== null && typeof value === 'object' && !Array.isArray(value)
-
-const isText = (value) => typeof value === 'string' && value.trim() !== ''
-
 /**
- * Resolve a localisable value (a string, or `{ <lang>: string }`) for `lang`:
- * the language, then `en`, then the map's first value (ROADMAP
- * "Configuration"). Values reaching here were validated by the config reader.
- *
- * @param {string|object|undefined|null} value
- * @param {string} lang
- * @returns {string|null}
+ * The options for `localize` (`@nera-static/plugin-utils/lang`) that give
+ * the plugin's chain for a localisable value, a string or
+ * `{ <lang>: string }`: the language, then `en`, then the map's first value.
  */
-export function localize(value, lang) {
-    if (value === undefined || value === null) return null
-    if (typeof value === 'string') return value
-    if (lang in value) return value[lang]
-    if (FALLBACK_LANG in value) return value[FALLBACK_LANG]
-    const first = Object.values(value)[0]
-    return first === undefined ? null : first
-}
+export const LOCALIZE_OPTIONS = Object.freeze({ fallbacks: [FALLBACK_LANG], any: true })
 
 /**
  * Built-in label and description of a category id in `lang` (falling back to
@@ -154,7 +139,7 @@ export function builtinCategory(id, lang) {
 }
 
 /**
- * Every text key for one language, first hit wins (ROADMAP "Texts"):
+ * Every text key for one language, first hit wins:
  * `config/consent.yaml` `texts.<lang>.<key>` → `app.translations[<lang>]
  * ['consent.<key>']` → built-in `<lang>` → built-in `en`. A blank or
  * non-string translation is warned about and skipped, so no label — Reject

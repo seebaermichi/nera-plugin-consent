@@ -1,28 +1,14 @@
-import { FALLBACK_LANG, builtinCategory, localize, resolveTexts } from './texts.js'
+import { localize } from '@nera-static/plugin-utils/lang'
+import { withBasePath } from '@nera-static/plugin-utils/urls'
+import { FALLBACK_LANG, LOCALIZE_OPTIONS, builtinCategory, resolveTexts } from './texts.js'
 import { CONFIG_FILE, GOOGLE_REQUIRED_SIGNALS, GOOGLE_SIGNALS } from './config.js'
 import { log } from './log.js'
 
-// Builds `app.consent` from a normalized config (ROADMAP "`app.consent`").
+// Builds `app.consent` from a normalized config.
 // Everything a view or the runtime needs is resolved here, at build time, per
 // language: texts, category labels, service fields, URLs with `base_path`.
 
 export const STORAGE_KEY = 'nera-consent'
-
-/**
- * Prefix a root-absolute URL with `base_path` (D8). Absolute, protocol-relative
- * and relative URLs are returned as they are; a value already under
- * `basePath` is not prefixed twice (same rule as core's `shouldPrefix`).
- *
- * @param {string|null} url
- * @param {string} basePath normalized, e.g. `/sub` or `''`
- * @returns {string|null}
- */
-export function withBasePath(url, basePath) {
-    if (!basePath || typeof url !== 'string') return url
-    if (!url.startsWith('/') || url.startsWith('//')) return url
-    if (url === basePath || url.startsWith(`${basePath}/`)) return url
-    return `${basePath}${url}`
-}
 
 const mode = (config) => {
     if (config.categories.length > 0) return 'banner'
@@ -44,7 +30,8 @@ function collectLanguages(config, app, pagesData) {
 }
 
 function buildLocale(config, lang, { app, basePath }) {
-    const privacyUrl = localize(config.privacy_url, lang)
+    const local = (value) => localize(value, lang, LOCALIZE_OPTIONS)
+    const privacyUrl = local(config.privacy_url)
     return {
         privacyUrl: withBasePath(privacyUrl, basePath),
         texts: resolveTexts(lang, { texts: config.texts, translations: app.translations }),
@@ -52,17 +39,17 @@ function buildLocale(config, lang, { app, basePath }) {
             const builtin = builtinCategory(category.id, lang)
             return {
                 id: category.id,
-                label: localize(category.label, lang) ?? builtin?.label ?? category.id,
-                description: localize(category.description, lang) ?? builtin?.description ?? null,
+                label: local(category.label) ?? builtin?.label ?? category.id,
+                description: local(category.description) ?? builtin?.description ?? null,
                 services: category.services.map((service) => ({
                     name: service.name,
                     provider: service.provider,
-                    purpose: localize(service.purpose, lang),
-                    privacyUrl: withBasePath(localize(service.privacy_url, lang), basePath),
+                    purpose: local(service.purpose),
+                    privacyUrl: withBasePath(local(service.privacy_url), basePath),
                     cookies: service.cookies.map((cookie) => ({
                         name: cookie.name,
-                        duration: localize(cookie.duration, lang),
-                        purpose: localize(cookie.purpose, lang),
+                        duration: local(cookie.duration),
+                        purpose: local(cookie.purpose),
                     })),
                 })),
             }

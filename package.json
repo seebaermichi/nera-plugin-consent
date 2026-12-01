@@ -74,7 +74,6 @@
     },
     "nera-stan": {
         "skip": {
-            "nera/no-local-helper": "temporary while the stage-3 migration runs: Step 4 replaces the remaining local copies with @nera-static/plugin-utils and removes this entry",
             "nera/no-copied-from": "temporary while the stage-3 migration runs: Step 5 strips the remaining ROADMAP references from src/, views/ and assets/consent.js and removes this entry",
             "structure/plugin-tree": "temporary while the stage-3 migration runs: Step 6 drops the nera-consent-config bin and removes this entry",
             "structure/readme-outline": "temporary while the stage-3 migration runs: Step 6 rewrites the README to the outline and removes this entry"

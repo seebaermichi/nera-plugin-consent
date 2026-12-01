@@ -3,7 +3,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSiteCwd } from '@nera-static/test-utils'
 import { defaults, loadConfig, normalizeConfig } from '../src/config.js'
-import { buildAppConsent, withBasePath } from '../src/app-consent.js'
+import { buildAppConsent } from '../src/app-consent.js'
 import { getAppData } from '../index.js'
 
 const youtube = {
@@ -439,13 +439,6 @@ describe('buildAppConsent', () => {
             'https://cdn.example.com/b.js',
             '//cdn.example.com/c.js',
         ])
-    })
-
-    it('withBasePath leaves relative URLs and an empty base path alone', () => {
-        expect(withBasePath('privacy.html', '/sub')).toBe('privacy.html')
-        expect(withBasePath('/sub', '/sub')).toBe('/sub')
-        expect(withBasePath('/privacy.html', '')).toBe('/privacy.html')
-        expect(withBasePath(null, '/sub')).toBe(null)
     })
 })
 
