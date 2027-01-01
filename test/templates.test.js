@@ -1,6 +1,6 @@
 import path from 'node:path'
 import pug from 'pug'
-import { load } from 'cheerio'
+import { $ as load } from '@nera-static/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildAppConsent } from '../src/app-consent.js'
 import { normalizeConfig } from '../src/config.js'
@@ -81,7 +81,7 @@ function render(body, { app = makeApp(), meta = {} } = {}) {
     })
 }
 
-const view = (name, locals) => load(render(`include /${name}`, locals), null, false)
+const view = (name, locals) => load(render(`include /${name}`, locals))
 
 describe('banner.pug', () => {
     it('renders Accept all, Reject all and Settings, in that order, with one class', () => {
@@ -177,7 +177,7 @@ describe('settings.pug', () => {
 
     it('names every service with provider, purpose, privacy link and cookies, escaped', () => {
         const html = render('include /settings')
-        const $ = load(html, null, false)
+        const $ = load(html)
         const matomo = $('.nera-consent-dialog__service').first()
         expect(matomo.find('h3').text()).toBe('Matomo')
         expect(matomo.find('dd').map((_, el) => $(el).text()).get()).toEqual(['Example & "Sons" <GmbH>', 'Counts visits.'])
@@ -259,7 +259,7 @@ describe('head.pug', () => {
             const off = render('include /head')
             const on = render('include /head', { app: makeApp({ ...CONFIG, google_consent_mode: true }) })
             expect(on).toBe(GOOGLE_DEFAULT + off)
-            const $ = load(on, null, false)
+            const $ = load(on)
             const scripts = $('script')
             expect(scripts).toHaveLength(4)
             expect(scripts.eq(0).attr('type')).toBeUndefined()
@@ -282,7 +282,7 @@ describe('head.pug', () => {
                 defaults: { '</script><script>alert(1)//': 'denied' },
             }
             const html = render('include /head', { app })
-            const $ = load(html, null, false)
+            const $ = load(html)
             expect($('script')).toHaveLength(4)
             expect(JSON.parse($('script').eq(0).attr('data-consent-google'))).toEqual(app.consent.google.signals)
             expect(html).toContain('{"<\\/script><script>alert(1)//":"denied"}')

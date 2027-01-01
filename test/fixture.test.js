@@ -1,9 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { load } from 'cheerio'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { buildSite, listFiles, makeSite, readPublic } from '@nera-static/test-utils'
+import { $ as load, buildSite, listFiles, makeSite, readPublic } from '@nera-static/test-utils'
 import { validateOutput } from '@nera-static/validate'
 
 // The fixture site (test/site/) uses every view (ROADMAP slice 4, D5): a

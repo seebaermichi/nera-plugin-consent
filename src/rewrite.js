@@ -1,5 +1,5 @@
+import { attributesOf, childNodesOf, elementsIn, parseFragment } from '@nera-static/plugin-utils/dom'
 import { srcsetUrls } from '@nera-static/plugin-utils/urls'
-import { load } from 'cheerio'
 import {
     LOADING_ATTRIBUTES,
     inertStartTag,
@@ -12,8 +12,8 @@ import {
 // rendered `content` that loads from one of a service's `hosts` becomes the
 // two-click placeholder, its loading attributes inert. The rewrite splices
 // the original string at the parser's source offsets, so everything that is
-// not a matched element stays byte-identical — cheerio never re-serialises
-// the page. `srcset` candidates are read by the HTML standard's rule
+// not a matched element stays byte-identical — the page is never
+// re-serialised. `srcset` candidates are read by the HTML standard's rule
 // (`srcsetUrls`), so a comma inside a URL does not split it, as in a browser.
 //
 // This is the legal floor's "nothing gated loads before consent": a gated
@@ -98,8 +98,9 @@ function findService(locale, { category, service }) {
 /** Every URL `element` itself loads through a loading attribute, in attribute order. */
 function loadingUrls(element) {
     const urls = []
-    for (const name of LOADING_ATTRIBUTES[element.name]) {
-        const value = element.attribs[name]
+    const attributes = attributesOf(element)
+    for (const name of LOADING_ATTRIBUTES[element.tagName]) {
+        const value = attributes[name]
         if (value === undefined) continue
         if (name === 'srcset') urls.push(...srcsetUrls(value))
         else urls.push(value)
@@ -109,8 +110,8 @@ function loadingUrls(element) {
 
 /** A media element's `<source>` and `<track>` children; none for other tags. */
 const mediaChildren = (element) =>
-    MEDIA_TAGS.has(element.name)
-        ? element.children.filter((child) => child.type === 'tag' && MEDIA_CHILDREN.has(child.name))
+    MEDIA_TAGS.has(element.tagName)
+        ? childNodesOf(element).filter((child) => MEDIA_CHILDREN.has(child.tagName))
         : []
 
 /** The `hosts` entries `element` (with its media children) loads from, in source order. */
@@ -121,12 +122,6 @@ function gatedMatches(element, hosts) {
         .filter(Boolean)
 }
 
-const depthOf = (element) => {
-    let depth = 0
-    for (let node = element.parent; node; node = node.parent) depth++
-    return depth
-}
-
 /**
  * The splices that gate one matched element. An iframe is replaced whole
  * (its content is raw text, so nothing inside it is an element). Every other
@@ -134,13 +129,14 @@ const depthOf = (element) => {
  * `<source>` / `<track>` start tags) become inert, the wrapper opens before
  * it and the controls and the wrapper's end follow its end tag, so a gated
  * element in its fallback content gets splices of its own that never
- * overlap these.
+ * overlap these. `index` is the element's place in document order.
  */
-function gateElement(element, content, { category, service, texts }) {
+function gateElement(element, index, content, { category, service, texts }) {
+    const attributes = attributesOf(element)
     const location = element.sourceCodeLocation
     const { startOffset: start, startTag } = location
 
-    if (element.name === 'iframe') {
+    if (element.tagName === 'iframe') {
         // An unclosed iframe runs to the end of the content (its rest is the
         // iframe's raw text, as in a browser); parse5 reports no end tag.
         const end = location.endTag ? location.endTag.endOffset : content.length
@@ -150,18 +146,18 @@ function gateElement(element, content, { category, service, texts }) {
             end,
             html: renderPlaceholder({
                 category,
-                src: element.attribs.src,
+                src: attributes.src,
                 service,
                 texts,
-                attributes: element.attribs,
+                attributes,
                 inner: content.slice(startTag.endOffset, innerEnd),
             }),
         }]
     }
 
-    const opening = wrapperStart(category) + inertStartTag(element.name, element.attribs, category)
+    const opening = wrapperStart(category) + inertStartTag(element.tagName, attributes, category)
     const closing = renderControls({ service, texts }) + '</div>'
-    if (element.name === 'embed') {
+    if (element.tagName === 'embed') {
         // A void element: its start tag is all of it.
         return [{ start, end: startTag.endOffset, html: opening + closing }]
     }
@@ -169,16 +165,20 @@ function gateElement(element, content, { category, service, texts }) {
     const splices = [{ start, end: startTag.endOffset, html: opening }]
     for (const child of mediaChildren(element)) {
         const tag = child.sourceCodeLocation.startTag
-        splices.push({ start: tag.startOffset, end: tag.endOffset, html: inertStartTag(child.name, child.attribs) })
+        const html = inertStartTag(child.tagName, attributesOf(child))
+        splices.push({ start: tag.startOffset, end: tag.endOffset, html })
     }
-    const endTag = `</${element.name}>`
+    const endTag = `</${element.tagName}>`
     if (location.endTag) {
         splices.push({ start: location.endTag.startOffset, end: location.endTag.endOffset, html: endTag + closing })
     } else {
         // Unclosed: the end tag is inserted where the element ends. Nested
-        // unclosed elements end at the same offset; the deepest closes first.
+        // unclosed elements end at the same offset; the deepest, which comes
+        // last in document order, closes first. Never 0: parse5 can report the
+        // start of an unclosed element in a <template> as its end, and the
+        // splice must then sort before the start tag's, or the original leaks.
         const at = location.endOffset ?? content.length
-        splices.push({ start: at, end: at, html: endTag + closing, order: -depthOf(element) })
+        splices.push({ start: at, end: at, html: endTag + closing, order: -(index + 1) })
     }
     return splices
 }
@@ -206,17 +206,17 @@ function gateElement(element, content, { category, service, texts }) {
 export function rewriteEmbeds(content, { hosts, locale }) {
     if (!hasEmbed(content) || hosts.length === 0) return content
 
-    const $ = load(content, PARSE_OPTIONS, false)
+    const elements = elementsIn(parseFragment(content, PARSE_OPTIONS))
     const splices = []
-    $(GATED_TAGS.join(', ')).each((_, element) => {
+    elements.filter((element) => GATED_TAGS.includes(element.tagName)).forEach((element, index) => {
         const [match, ...others] = gatedMatches(element, hosts)
         if (!match) return
 
         const mixed = [...new Set(others.map((entry) => entry.category))].filter((id) => id !== match.category)
         if (mixed.length > 0) {
-            throw new Error(`a <${element.name}> loads from services of the categories ${[match.category, ...mixed].join(', ')}; one consent category cannot gate it — split it into one element per category`)
+            throw new Error(`a <${element.tagName}> loads from services of the categories ${[match.category, ...mixed].join(', ')}; one consent category cannot gate it — split it into one element per category`)
         }
-        splices.push(...gateElement(element, content, {
+        splices.push(...gateElement(element, index, content, {
             category: match.category,
             service: findService(locale, match),
             texts: locale.texts,
@@ -261,7 +261,7 @@ export function findLiveGatedEmbeds(content, hosts) {
     const found = []
     for (const [raw, name] of content.matchAll(GATED_START_TAG)) {
         const tag = name.toLowerCase()
-        const element = load(raw, PARSE_OPTIONS, false)(tag).get(0)
+        const element = elementsIn(parseFragment(raw, PARSE_OPTIONS)).find(({ tagName }) => tagName === tag)
         if (!element) continue
         // One entry per tag: the first gated URL is enough to name it.
         const host = loadingUrls(element).map(srcHost).find((candidate) => matchHost(candidate, hosts))

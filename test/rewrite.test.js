@@ -124,7 +124,7 @@ describe('rewriteEmbeds', () => {
     })
 
     it('leaves everything else byte-identical', () => {
-        // Markup cheerio would normalise on re-serialisation: entities, an
+        // Markup a parser would normalise on re-serialisation: entities, an
         // unquoted attribute, a void element without slash, odd spacing,
         // upper-case tags, a comment, and an ungated iframe.
         const before = '<p class=x>a &amp; b &#169; &copy;<br>  <B>c</B></p>\n<!-- note -->\n'
@@ -356,6 +356,18 @@ describe('rewriteEmbeds — media (ROADMAP "Gated media")', () => {
     it('gates one element over two services of one category', () => {
         const html = '<video poster="https://maps.google.com/p.jpg"><source src="https://www.youtube.com/v.mp4"></video>'
         expect($(rewriteEmbeds(html, context()))('video').attr('data-consent')).toBe('media')
+    })
+})
+
+describe('rewriteEmbeds on an unclosed element in a <template>', () => {
+    it('never repeats the original start tag', () => {
+        const html = '<template><object data="https://www.youtube.com/embed/abc">'
+        const hosts = [{ category: 'media', service: 'YouTube', host: 'youtube.com' }]
+        const locale = { ...context().locale, categories: [{ id: 'media', services: [{ name: 'YouTube' }] }] }
+        const out = rewriteEmbeds(html, { hosts, locale })
+        expect(out.match(/<object/g)).toHaveLength(1)
+        expect(out).not.toMatch(/<object data=/)
+        expect(findLiveGatedEmbeds(out, hosts)).toEqual([])
     })
 })
 

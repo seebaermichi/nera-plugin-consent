@@ -1,6 +1,6 @@
 {
     "name": "@nera-static/plugin-consent",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "description": "A plugin for Nera static site generator that adds a consent banner and settings dialog, and keeps scripts and embeds inert until the visitor agrees, all from config/consent.yaml.",
     "main": "index.js",
     "type": "module",
@@ -57,13 +57,12 @@
         "@nera-static/core": ">=4.13.0"
     },
     "dependencies": {
-        "@nera-static/plugin-utils": "^1.10.0",
-        "cheerio": "^1.2.0"
+        "@nera-static/plugin-utils": "^1.21.0"
     },
     "devDependencies": {
         "@nera-static/core": "^4.16.4",
         "@nera-static/stan": "^1.2.0",
-        "@nera-static/test-utils": "^1.1.0",
+        "@nera-static/test-utils": "^1.6.0",
         "@nera-static/validate": "^1.4.3",
         "happy-dom": "^21.0.3",
         "husky": "^9.1.7",
